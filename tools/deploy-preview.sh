@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'   # stop Git Bash rewriting /nooma/ into a Windows path
 export SITE_URL=https://moathalgunimi17-svg.github.io BASE_PATH=/nooma/
 find src -iname desktop.ini -delete
+rm -rf dist                                         # the build leaves pages that no longer exist
 npm run build
 node tools/check-links.mjs > /dev/null
 touch dist/.nojekyll                                 # keep Pages from hiding the _astro/ folder
