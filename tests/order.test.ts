@@ -29,10 +29,11 @@ const catalog: ClientProduct[] = [
 
 const strings = {
   greeting: 'Hello', size: 'Size', colour: 'Colour', qty: 'Qty', subtotal: 'Subtotal',
-  priceTbc: 'price to confirm', shippingNote: 'Delivery: TBC', giftNote: 'Gift note', sampleNote: '(sample)', closing: 'Thanks',
+  priceTbc: 'price to confirm', shippingNote: 'Delivery: TBC', deliveryOman: 'Delivery inside Oman',
+  deliveryAbroad: 'Delivery outside Oman: on WhatsApp', total: 'Total', giftNote: 'Gift note', sampleNote: '(sample)', closing: 'Thanks',
   customer: 'Delivery details', orderNo: 'Order no.', name: 'Name', phone: 'Phone', email: 'Email', area: 'Area', address: 'Address',
 };
-const who = { name: '', phone: '', email: '', area: '', address: '' };
+const who = { zone: '' as const, name: '', phone: '', email: '', area: '', address: '' };
 
 describe('quantities', () => {
   it('clamps to 1..max and floors', () => {
@@ -113,6 +114,19 @@ describe('order message', () => {
     const long = buildOrderMessage(lines, 'en', strings, { customer: { ...who, name: 'x', address: 'z'.repeat(300) } });
     expect(long).toContain(`Address: ${'z'.repeat(200)}`);
     expect(long).not.toContain('z'.repeat(201));
+  });
+
+  it('adds the fixed fee and the total inside Oman, and WhatsApp for abroad', () => {
+    const oman = buildOrderMessage(lines, 'en', strings, { customer: { ...who, zone: 'oman' }, omanFee: 2 });
+    expect(oman).toContain(`Delivery inside Oman: ${formatPrice(2, 'en')}
+Total: ${formatPrice(25, 'en')}`);
+    expect(oman).not.toContain('Delivery: TBC');
+    const abroad = buildOrderMessage(lines, 'en', strings, { customer: { ...who, zone: 'abroad' }, omanFee: 2 });
+    expect(abroad).toContain('Delivery outside Oman: on WhatsApp');
+    expect(abroad).not.toContain('Total:');
+    // No total while a price is still to be confirmed.
+    const tbc = resolveLines([{ productId: 'c', colourId: 'blue', sizeId: '4y', qty: 1 }], catalog, 'en', 10);
+    expect(buildOrderMessage(tbc, 'en', strings, { customer: { ...who, zone: 'oman' }, omanFee: 2 })).not.toContain('Total:');
   });
 
   it('leaves the details section out when nothing was typed', () => {

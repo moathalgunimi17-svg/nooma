@@ -19,13 +19,15 @@ const range = (sizes: string[], price: number | null): Prices => Object.fromEntr
 function product(
   code: string,
   name: { ar: string; en: string },
-  categoryId: string,
+  /** One collection, or several: [main, ...also shown in]. */
+  category: string | [string, ...string[]],
   prices: Prices,
   featured = false,
 ): Product {
   const sizeIds = Object.keys(prices).sort((a, b) => Number(a) - Number(b));
   const known = sizeIds.flatMap((s) => (prices[s] === null ? [] : [[s, prices[s]!] as const]));
   const priced = known.length === sizeIds.length;
+  const [categoryId, ...alsoIn] = typeof category === 'string' ? [category] : category;
   return {
     id: code.toLowerCase(),
     code,
@@ -34,6 +36,7 @@ function product(
     summary: { ar: '', en: '' },
     description: { ar: '', en: '' },
     categoryId,
+    ...(alsoIn.length ? { alsoIn } : {}),
     price: priced ? Math.min(...known.map(([, p]) => p)) : null,
     sizePrices: priced ? Object.fromEntries(known) : undefined,
     colourways: [{ id: 'main', name: { ar: '', en: '' }, swatch: '#d0d5e6', photos: [] }],
@@ -43,6 +46,9 @@ function product(
   };
 }
 
+/** No gender in the sheet: shown in both the boys' and the girls' collections. */
+const both: [string, string] = ['boys', 'girls'];
+
 const kids = ['100', '110', '120'];
 const big = ['130', '140', '150', '160'];
 
@@ -50,14 +56,14 @@ export const products: Product[] = [
   product('PJ001', { ar: 'البنت الزرقاء', en: 'Blue Girl' }, 'girls', { ...range(kids, 4.7), ...range(big, 5.7) }, true),
   product('PJ002', { ar: 'البنت البنية', en: 'Brown Girl' }, 'girls', { ...range(kids, 4.5), ...range(big, 5.5) }, true),
   // 100–120 have no stock in the sheet.
-  product('PJ003', { ar: 'الزهرة الوردية', en: 'Pink Flower' }, 'everyone', range(big, 5.7), true),
-  product('PJ004', { ar: 'دانتيل بنفسجي', en: 'Purple Dentil' }, 'everyone', { ...range(kids, 4.5), ...range(big, 5.5) }, true),
-  product('PJ005', { ar: 'وردي سادة', en: 'Pink Clear' }, 'everyone', { ...range(kids, 4.2), ...range(big, 4.5) }),
-  product('PJ006', { ar: 'أزرق سادة', en: 'Blue Clear' }, 'everyone', { ...range(kids, 4.2), ...range(big, 4.5) }),
-  product('PJ007', { ar: 'خطوط برتقالية', en: 'Orange Lines' }, 'everyone', { ...range(kids, 4.5), ...range(big, 5.5) }),
-  product('PJ008', { ar: 'خطوط خضراء', en: 'Green Lines' }, 'everyone', { ...range(kids, 4.2), ...range(big, 4.5) }),
-  product('PJ009', { ar: 'خطوط أزرق رمادي', en: 'Line Blue Grey' }, 'everyone', { ...range(kids, 4.2), ...range(big, 4.5) }),
-  product('PJ010', { ar: 'الدب الأخضر', en: 'Green Bear' }, 'everyone', { ...range(kids, 4.5), ...range(big, 5.5) }),
+  product('PJ003', { ar: 'الزهرة الوردية', en: 'Pink Flower' }, 'girls', range(big, 5.7), true),
+  product('PJ004', { ar: 'دانتيل بنفسجي', en: 'Purple Dentil' }, 'girls', { ...range(kids, 4.5), ...range(big, 5.5) }, true),
+  product('PJ005', { ar: 'وردي سادة', en: 'Pink Clear' }, 'girls', { ...range(kids, 4.2), ...range(big, 4.5) }),
+  product('PJ006', { ar: 'أزرق سادة', en: 'Blue Clear' }, both, { ...range(kids, 4.2), ...range(big, 4.5) }),
+  product('PJ007', { ar: 'خطوط برتقالية', en: 'Orange Lines' }, both, { ...range(kids, 4.5), ...range(big, 5.5) }),
+  product('PJ008', { ar: 'خطوط خضراء', en: 'Green Lines' }, both, { ...range(kids, 4.2), ...range(big, 4.5) }),
+  product('PJ009', { ar: 'خطوط أزرق رمادي', en: 'Line Blue Grey' }, both, { ...range(kids, 4.2), ...range(big, 4.5) }),
+  product('PJ010', { ar: 'الدب الأخضر', en: 'Green Bear' }, both, { ...range(kids, 4.5), ...range(big, 5.5) }),
   product('PJ011', { ar: 'ماما وبيبي وردي', en: 'Pink Mom & Baby' }, 'mom-baby',
     { ...range(['90', '100', '110'], 5.9), ...range(['120', '130', '140', '150'], 6.9), ...range(['160', '170'], 9) }),
   product('PJ012', { ar: 'ماما وبيبي أزرق', en: 'Blue Mom & Baby' }, 'mom-baby',
@@ -68,8 +74,8 @@ export const products: Product[] = [
   // 110 has no stock in the sheet.
   product('PJ014', { ar: 'ماما وبيبي أزرق', en: 'Blue Mom & Baby' }, 'mom-baby',
     { ...range(['90', '100', '120', '130', '140', '150'], 5.5), ...range(['160', '170'], 8) }),
-  product('PJ015', { ar: 'الصاروخ', en: 'Rocket' }, 'everyone',
+  product('PJ015', { ar: 'الصاروخ', en: 'Rocket' }, both,
     { ...range(['90', '100', '110'], 5.9), ...range(['120', '130', '140', '150'], 6.9) }),
-  product('PJ016', { ar: 'خطوط حمراء ودب', en: 'Red Line & Bear' }, 'everyone',
+  product('PJ016', { ar: 'خطوط حمراء ودب', en: 'Red Line & Bear' }, both,
     { ...range(['90', '100', '110'], 5.9), ...range(['120', '130', '140', '150'], 6.9) }),
 ];

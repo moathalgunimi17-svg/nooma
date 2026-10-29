@@ -73,8 +73,12 @@ export const getProduct = (slug: string) => products.find((p) => p.slug === slug
 export const getCategory = (id: string) => categories.find((c) => c.id === id);
 export const sizeById = new Map(sizes.map((s) => [s.id, s]));
 
+/** Every collection a product appears in, main one first. */
+export const categoriesOf = (p: Product) => [p.categoryId, ...(p.alsoIn ?? [])];
+export const inCategory = (p: Product, id: string) => categoriesOf(p).includes(id);
+
 /** Categories that actually contain products — empty ones are never shown. */
-export const liveCategories = () => categories.filter((c) => products.some((p) => p.categoryId === c.id));
+export const liveCategories = () => categories.filter((c) => products.some((p) => inCategory(p, c.id)));
 
 export async function toClient(p: Product): Promise<ClientProduct> {
   const colourways = await Promise.all(
@@ -98,7 +102,7 @@ export async function toClient(p: Product): Promise<ClientProduct> {
     sample: p.sample,
     search: normalize(
       [p.code ?? '', p.name.ar, p.name.en, p.summary.ar, p.summary.en, ...p.colourways.flatMap((c) => [c.name.ar, c.name.en]),
-        getCategory(p.categoryId)?.name.ar ?? '', getCategory(p.categoryId)?.name.en ?? ''].join(' '),
+        ...categoriesOf(p).flatMap((id) => [getCategory(id)?.name.ar ?? '', getCategory(id)?.name.en ?? ''])].join(' '),
     ),
   };
 }

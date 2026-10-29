@@ -30,7 +30,13 @@ export interface Order {
   subtotal: number | string;
   sample: boolean;
   admin_note: string | null;
+  /** Older orders (before the delivery choice) have neither. */
+  delivery_zone?: Zone | null;
+  delivery_fee?: number | string | null;
 }
+
+export const ZONES = { oman: 'داخل عُمان', abroad: 'خارج عُمان' } as const;
+type Zone = keyof typeof ZONES;
 
 export const STATUSES = {
   new: 'جديد',
@@ -94,7 +100,8 @@ function card(o: Order) {
         o.sample ? h('span', { class: 'admin-pill admin-pill--sample' }, 'تجريبي') : null,
         h('span', { class: 'admin-order__when muted' }, when(o.created_at)),
       ),
-      h('span', { class: 'admin-order__who' }, o.customer_name, h('span', { class: 'muted' }, ` · ${o.customer_area}`)),
+      h('span', { class: 'admin-order__who' }, o.customer_name,
+        h('span', { class: 'muted' }, [o.customer_area, o.delivery_zone && ZONES[o.delivery_zone]].filter(Boolean).map((v) => ` · ${v}`).join(''))),
       h('span', { class: 'admin-order__meta' },
         h('span', { dir: 'ltr' }, o.customer_phone),
         h('span', {}, `${itemCount(o)} قطعة`),
@@ -142,7 +149,8 @@ function openOrder(id: number) {
   const status = h('select', { class: 'select', id: 'od-status' },
     ...(Object.entries(STATUSES) as [Status, string][]).map(([k, v]) => h('option', { value: k, selected: k === o.status }, v)),
   );
-  const fee = h('input', { class: 'input', id: 'od-fee', 'aria-describedby': 'od-fee-hint', type: 'text', inputmode: 'decimal', dir: 'ltr', placeholder: '0.000', autocomplete: 'off' });
+  const savedFee = o.delivery_fee === null || o.delivery_fee === undefined ? '' : Number(o.delivery_fee).toFixed(3);
+  const fee = h('input', { class: 'input', id: 'od-fee', 'aria-describedby': 'od-fee-hint', type: 'text', inputmode: 'decimal', dir: 'ltr', placeholder: '0.000', autocomplete: 'off', value: savedFee });
   status.addEventListener('change', () => update(o.id, { status: status.value as Status }, `الطلب #${o.id}: ${STATUSES[status.value as Status]}`));
 
   d.replaceChildren(
@@ -162,6 +170,10 @@ function openOrder(id: number) {
       h('dt', {}, 'المنطقة'), h('dd', {}, o.customer_area),
       o.customer_address ? h('dt', {}, 'العنوان') : null,
       o.customer_address ? h('dd', {}, o.customer_address) : null,
+      o.delivery_zone ? h('dt', {}, 'التوصيل') : null,
+      o.delivery_zone ? h('dd', {}, o.delivery_zone === 'oman'
+        ? `${ZONES.oman} · ${money(savedFee || 0)}`
+        : `${ZONES.abroad} · الرسوم يُتفق عليها عبر الواتساب`) : null,
     ),
     h('div', { class: 'admin-actions' },
       wa ? h('a', { class: 'btn btn--wa btn--sm', href: wa.href, target: '_blank', rel: 'noopener' }, wa.label) : null,
@@ -183,7 +195,7 @@ function openOrder(id: number) {
 
     h('h3', {}, 'الفاتورة'),
     h('div', { class: 'field admin-print' },
-      h('label', { for: 'od-fee' }, 'رسوم التوصيل (اختياري)'),
+      h('label', { for: 'od-fee' }, 'رسوم التوصيل'),
       h('div', { class: 'admin-print__row' },
         fee,
         h('button', {
@@ -198,7 +210,9 @@ function openOrder(id: number) {
           },
         }, 'طباعة الفاتورة'),
       ),
-      h('small', { class: 'muted', id: 'od-fee-hint' }, 'تُضاف إلى إجمالي الفاتورة المطبوعة فقط ولا تُحفظ.'),
+      h('small', { class: 'muted', id: 'od-fee-hint' }, o.delivery_zone === 'abroad'
+        ? 'خارج عُمان: اكتبي الرسوم التي اتفقتم عليها، أو اتركيها فارغة. تُضاف إلى الفاتورة المطبوعة فقط.'
+        : 'تُضاف إلى إجمالي الفاتورة المطبوعة. التعديل هنا للفاتورة فقط ولا يُحفظ.'),
     ),
 
     h('div', { class: 'field' }, h('label', { for: 'od-note' }, 'ملاحظات داخلية (لا يراها العميل)'), note),

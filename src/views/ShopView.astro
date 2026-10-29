@@ -14,7 +14,7 @@ import { type Locale } from '~/config/site';
 import { useT, countLabel } from '~/i18n/ui';
 import { href, routes } from '~/i18n/routes';
 import { products, sizes } from '~/data/catalog';
-import { art, artAlt, liveCategories, getCategory } from '~/lib/art';
+import { art, artAlt, liveCategories, getCategory, inCategory } from '~/lib/art';
 import catCurled from '~/assets/brand/cat-curled.svg';
 
 interface Props { locale: Locale; categoryId?: string }
@@ -22,7 +22,7 @@ const { locale, categoryId } = Astro.props;
 const t = useT(locale);
 const cats = liveCategories();
 const cat = categoryId ? getCategory(categoryId) : undefined;
-const list = cat ? products.filter((p) => p.categoryId === cat.id) : products;
+const list = cat ? products.filter((p) => inCategory(p, cat.id)) : products;
 
 // Facets from real data only.
 const sizeFacet = sizes.filter((s) => list.some((p) => p.sizeIds.includes(s.id)));

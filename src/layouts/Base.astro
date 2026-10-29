@@ -57,7 +57,7 @@ const clientKeys = [
   'order.msg.customer', 'order.msg.number', 'order.textConfirm', 'order.confirm', 'order.saving', 'order.placed',
   'order.saveFail', 'order.sendWa', 'order.open', 'order.msg.name', 'order.msg.phone', 'order.msg.email', 'order.msg.area', 'order.msg.address',
   'order.msg.greeting', 'order.msg.size', 'order.msg.colour', 'order.msg.qty', 'order.msg.subtotal',
-  'order.msg.priceTbc', 'order.msg.shipping', 'order.msg.gift', 'order.msg.sample', 'order.msg.closing', 'order.single',
+  'order.msg.priceTbc', 'order.msg.shipping', 'order.msg.deliveryOman', 'order.msg.deliveryAbroad', 'order.msg.total', 'order.msg.gift', 'order.msg.sample', 'order.msg.closing', 'order.single',
   'search.empty', 'search.results', 'a11y.cartCount', 'shop.count', 'shop.count1', 'shop.count2', 'shop.remove',
   'product.outOfStock', 'product.colours',
 ] as const;
@@ -69,6 +69,7 @@ const clientConfig = {
   whatsappNumber: site.contact.whatsappNumber,
   backend: site.backend,
   maxQty: site.commerce.maxQtyPerLine,
+  omanFee: site.commerce.delivery.omanFee,
   sample: site.sampleCatalog,
   productBase: href(locale, 'products/'),
   cartUrl: href(locale, routes.cart),

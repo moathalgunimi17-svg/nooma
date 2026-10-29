@@ -50,11 +50,12 @@ describe('order payload', () => {
   it('sends ids and quantities only — never prices', () => {
     const payload = orderPayload(
       [{ productId: 'p', colourId: 'c', sizeId: '2y', qty: 2, unitPrice: 1 } as never],
-      { name: 'n', phone: '96102882', email: '', area: 'a', address: '' },
+      { zone: 'oman', name: 'n', phone: '96102882', email: '', area: 'a', address: '' },
       'ar',
       '  ',
     );
     expect(payload.lines).toEqual([{ productId: 'p', colourId: 'c', sizeId: '2y', qty: 2 }]);
+    expect(payload.customer.zone).toBe('oman');
     expect(payload).not.toHaveProperty('giftNote');
     expect(JSON.stringify(payload)).not.toContain('unitPrice');
   });
@@ -65,7 +66,7 @@ describe("Nooma's product list", () => {
     const codes = products.map((p) => p.code);
     expect(new Set(codes).size).toBe(products.length);
     for (const p of products) {
-      expect(categories.some((c) => c.id === p.categoryId)).toBe(true);
+      for (const id of [p.categoryId, ...(p.alsoIn ?? [])]) expect(categories.some((c) => c.id === id)).toBe(true);
       for (const s of p.sizeIds) expect(sizes.some((x) => x.id === s)).toBe(true);
       if (p.price !== null) {
         expect(Object.keys(p.sizePrices!).sort()).toEqual([...p.sizeIds].sort());
@@ -81,6 +82,14 @@ describe("Nooma's product list", () => {
     expect(by('PJ011').sizePrices).toMatchObject({ '90': 5.9, '150': 6.9, '170': 9 });
     expect(by('PJ013').price).toBeNull(); // no selling price yet
     expect(by('PJ014').sizeIds).not.toContain('110'); // out of stock
+  });
+
+  it('has exactly the girls, boys and "Me & Mama" collections', () => {
+    expect(categories.map((c) => c.id)).toEqual(['girls', 'boys', 'mom-baby']);
+    expect(categories.find((c) => c.id === 'mom-baby')!.name.ar).toBe('أنا وماما');
+    const by = (code: string) => products.find((p) => p.code === code)!;
+    expect(by('PJ011').categoryId).toBe('mom-baby');
+    expect(by('PJ015').alsoIn).toEqual(['girls']);
   });
 
   it('never carries cost or profit', () => {

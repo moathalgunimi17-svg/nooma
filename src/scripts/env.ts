@@ -7,6 +7,8 @@ export interface ClientConfig {
   whatsappNumber: string | null;
   backend: { supabaseUrl: string; supabaseAnonKey: string } | null;
   maxQty: number;
+  /** Delivery fee inside Oman (OMR). */
+  omanFee: number;
   sample: boolean;
   productBase: string;
   cartUrl: string;
@@ -29,6 +31,7 @@ export const config = readJson<ClientConfig>('nooma-config', {
   whatsappNumber: null,
   backend: null,
   maxQty: 10,
+  omanFee: 2,
   sample: true,
   productBase: '/products/',
   cartUrl: '/cart/',

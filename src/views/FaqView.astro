@@ -7,11 +7,12 @@ import Icon from '~/components/Icon.astro';
 import { site, type Locale } from '~/config/site';
 import { useT, type UIKey } from '~/i18n/ui';
 import { href, routes } from '~/i18n/routes';
+import { formatPrice } from '~/lib/format';
 import catStretch from '~/assets/brand/cat-stretch.svg';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = useT(locale);
-const qa = [1, 2, 3, 4, 5, 6].map((n) => ({ q: t(`faq.q${n}` as UIKey), a: t(`faq.a${n}` as UIKey) }));
+const qa = [1, 2, 3, 4, 5, 6].map((n) => ({ q: t(`faq.q${n}` as UIKey), a: t(`faq.a${n}` as UIKey, { x: formatPrice(site.commerce.delivery.omanFee, locale) }) }));
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',

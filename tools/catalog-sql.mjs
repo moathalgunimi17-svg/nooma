@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { products } from '../src/data/products.ts';
 
-// The schema pieces this list needs (code, price per size, the order function) are copied from
+// The schema pieces this list needs (code, price per size, delivery, the order function) are copied from
 // setup.sql, so this one file is all Nooma ever has to paste — on a new or an older database.
 const setup = readFileSync(new URL('../supabase/setup.sql', import.meta.url), 'utf8');
 const between = (from, to) => {
@@ -14,6 +14,7 @@ const between = (from, to) => {
 };
 const schema = [
   between("-- Nooma's product list", 'check (length(name_ar) <= 60);'),
+  between('-- Delivery: inside Oman', 'add column if not exists delivery_fee numeric(10, 3);'),
   between('create or replace function public.place_order', 'grant execute on function public.place_order(jsonb) to anon, authenticated;'),
 ].join('\n\n');
 

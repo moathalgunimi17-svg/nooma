@@ -42,13 +42,11 @@ export const site = {
     /** Prices are stored in baisa-free decimal OMR (3 decimals). */
     currencyDecimals: 3,
     /**
-     * Shipping rules are NOT confirmed. While null, the cart shows
-     * "shipping confirmed on WhatsApp" and never adds a fee.
+     * Delivery — VERIFIED by Nooma 2026-10-29: a fixed fee inside Oman; outside
+     * Oman the fee is agreed on WhatsApp. The same fee is set in place_order()
+     * (supabase/setup.sql) — change both together.
      */
-    shipping: null as null | {
-      flatFee?: number;
-      freeOver?: number;
-    },
+    delivery: { omanFee: 2 },
     /** Optional gift note the customer can add to the WhatsApp order. */
     giftNote: true,
     maxQtyPerLine: 10,

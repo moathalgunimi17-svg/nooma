@@ -13,6 +13,10 @@ alter table public.products add column if not exists size_prices jsonb;
 alter table public.colourways drop constraint if exists colourways_name_ar_check;
 alter table public.colourways add constraint colourways_name_ar_check check (length(name_ar) <= 60);
 
+-- Delivery: inside Oman at a fixed fee (set in place_order), outside Oman agreed on WhatsApp.
+alter table public.orders add column if not exists delivery_zone text check (delivery_zone in ('oman', 'abroad'));
+alter table public.orders add column if not exists delivery_fee numeric(10, 3);
+
 create or replace function public.place_order(payload jsonb) returns jsonb
 language plpgsql security definer set search_path = public
 as $$
@@ -22,6 +26,8 @@ declare
   v_phone text := btrim(coalesce(c ->> 'phone', ''));
   v_email text := nullif(btrim(coalesce(c ->> 'email', '')), '');
   v_area text := btrim(coalesce(c ->> 'area', ''));
+  v_zone text := case when c ->> 'zone' in ('oman', 'abroad') then c ->> 'zone' end;
+  v_fee numeric(10, 3);
   v_address text := left(nullif(btrim(coalesce(c ->> 'address', '')), ''), 200);
   v_gift text := left(nullif(btrim(coalesce(payload ->> 'giftNote', '')), ''), 240);
   v_locale text := case when payload ->> 'locale' = 'en' then 'en' else 'ar' end;
@@ -52,6 +58,10 @@ begin
   if length(v_area) < 2 or length(v_area) > 80 then
     raise exception 'invalid_area' using errcode = '22023';
   end if;
+  if v_zone is null then
+    raise exception 'invalid_zone' using errcode = '22023';
+  end if;
+  v_fee := case when v_zone = 'oman' then 2.000 end;
   if jsonb_typeof(payload -> 'lines') is distinct from 'array'
      or jsonb_array_length(payload -> 'lines') not between 1 and 30 then
     raise exception 'invalid_lines' using errcode = '22023';
@@ -89,8 +99,8 @@ begin
   end loop;
 
   insert into public.orders (locale, customer_name, customer_phone, customer_email, customer_area,
-                             customer_address, gift_note, items, subtotal, sample)
-  values (v_locale, v_name, v_phone, v_email, v_area, v_address, v_gift, v_items, v_subtotal, v_sample)
+                             customer_address, gift_note, items, subtotal, sample, delivery_zone, delivery_fee)
+  values (v_locale, v_name, v_phone, v_email, v_area, v_address, v_gift, v_items, v_subtotal, v_sample, v_zone, v_fee)
   returning id into v_id;
   return jsonb_build_object('id', v_id, 'subtotal', v_subtotal);
 end
@@ -105,20 +115,20 @@ insert into public.products (id, code, slug, name_ar, name_en, category_id, pric
 values
   ('pj001', 'PJ001', 'pj001', 'البنت الزرقاء', 'Blue Girl', 'girls', 4.700, '{"100":4.7,"110":4.7,"120":4.7,"130":5.7,"140":5.7,"150":5.7,"160":5.7}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], true, false, true, 0),
   ('pj002', 'PJ002', 'pj002', 'البنت البنية', 'Brown Girl', 'girls', 4.500, '{"100":4.5,"110":4.5,"120":4.5,"130":5.5,"140":5.5,"150":5.5,"160":5.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], true, false, true, 1),
-  ('pj003', 'PJ003', 'pj003', 'الزهرة الوردية', 'Pink Flower', 'everyone', 5.700, '{"130":5.7,"140":5.7,"150":5.7,"160":5.7}'::jsonb, array['130', '140', '150', '160']::text[], true, false, true, 2),
-  ('pj004', 'PJ004', 'pj004', 'دانتيل بنفسجي', 'Purple Dentil', 'everyone', 4.500, '{"100":4.5,"110":4.5,"120":4.5,"130":5.5,"140":5.5,"150":5.5,"160":5.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], true, false, true, 3),
-  ('pj005', 'PJ005', 'pj005', 'وردي سادة', 'Pink Clear', 'everyone', 4.200, '{"100":4.2,"110":4.2,"120":4.2,"130":4.5,"140":4.5,"150":4.5,"160":4.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 4),
-  ('pj006', 'PJ006', 'pj006', 'أزرق سادة', 'Blue Clear', 'everyone', 4.200, '{"100":4.2,"110":4.2,"120":4.2,"130":4.5,"140":4.5,"150":4.5,"160":4.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 5),
-  ('pj007', 'PJ007', 'pj007', 'خطوط برتقالية', 'Orange Lines', 'everyone', 4.500, '{"100":4.5,"110":4.5,"120":4.5,"130":5.5,"140":5.5,"150":5.5,"160":5.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 6),
-  ('pj008', 'PJ008', 'pj008', 'خطوط خضراء', 'Green Lines', 'everyone', 4.200, '{"100":4.2,"110":4.2,"120":4.2,"130":4.5,"140":4.5,"150":4.5,"160":4.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 7),
-  ('pj009', 'PJ009', 'pj009', 'خطوط أزرق رمادي', 'Line Blue Grey', 'everyone', 4.200, '{"100":4.2,"110":4.2,"120":4.2,"130":4.5,"140":4.5,"150":4.5,"160":4.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 8),
-  ('pj010', 'PJ010', 'pj010', 'الدب الأخضر', 'Green Bear', 'everyone', 4.500, '{"100":4.5,"110":4.5,"120":4.5,"130":5.5,"140":5.5,"150":5.5,"160":5.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 9),
+  ('pj003', 'PJ003', 'pj003', 'الزهرة الوردية', 'Pink Flower', 'girls', 5.700, '{"130":5.7,"140":5.7,"150":5.7,"160":5.7}'::jsonb, array['130', '140', '150', '160']::text[], true, false, true, 2),
+  ('pj004', 'PJ004', 'pj004', 'دانتيل بنفسجي', 'Purple Dentil', 'girls', 4.500, '{"100":4.5,"110":4.5,"120":4.5,"130":5.5,"140":5.5,"150":5.5,"160":5.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], true, false, true, 3),
+  ('pj005', 'PJ005', 'pj005', 'وردي سادة', 'Pink Clear', 'girls', 4.200, '{"100":4.2,"110":4.2,"120":4.2,"130":4.5,"140":4.5,"150":4.5,"160":4.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 4),
+  ('pj006', 'PJ006', 'pj006', 'أزرق سادة', 'Blue Clear', 'boys', 4.200, '{"100":4.2,"110":4.2,"120":4.2,"130":4.5,"140":4.5,"150":4.5,"160":4.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 5),
+  ('pj007', 'PJ007', 'pj007', 'خطوط برتقالية', 'Orange Lines', 'boys', 4.500, '{"100":4.5,"110":4.5,"120":4.5,"130":5.5,"140":5.5,"150":5.5,"160":5.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 6),
+  ('pj008', 'PJ008', 'pj008', 'خطوط خضراء', 'Green Lines', 'boys', 4.200, '{"100":4.2,"110":4.2,"120":4.2,"130":4.5,"140":4.5,"150":4.5,"160":4.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 7),
+  ('pj009', 'PJ009', 'pj009', 'خطوط أزرق رمادي', 'Line Blue Grey', 'boys', 4.200, '{"100":4.2,"110":4.2,"120":4.2,"130":4.5,"140":4.5,"150":4.5,"160":4.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 8),
+  ('pj010', 'PJ010', 'pj010', 'الدب الأخضر', 'Green Bear', 'boys', 4.500, '{"100":4.5,"110":4.5,"120":4.5,"130":5.5,"140":5.5,"150":5.5,"160":5.5}'::jsonb, array['100', '110', '120', '130', '140', '150', '160']::text[], false, false, true, 9),
   ('pj011', 'PJ011', 'pj011', 'ماما وبيبي وردي', 'Pink Mom & Baby', 'mom-baby', 5.900, '{"90":5.9,"100":5.9,"110":5.9,"120":6.9,"130":6.9,"140":6.9,"150":6.9,"160":9,"170":9}'::jsonb, array['90', '100', '110', '120', '130', '140', '150', '160', '170']::text[], false, false, true, 10),
   ('pj012', 'PJ012', 'pj012', 'ماما وبيبي أزرق', 'Blue Mom & Baby', 'mom-baby', 5.900, '{"90":5.9,"100":5.9,"110":5.9,"120":6.9,"130":6.9,"140":6.9,"150":6.9,"160":9,"170":9}'::jsonb, array['90', '100', '110', '120', '130', '140', '150', '160', '170']::text[], false, false, true, 11),
   ('pj013', 'PJ013', 'pj013', 'ماما وبيبي أصفر', 'Yellow Mom & Baby', 'mom-baby', null, null, array['90', '100', '110', '120', '130', '140', '150', '160', '170']::text[], false, false, true, 12),
   ('pj014', 'PJ014', 'pj014', 'ماما وبيبي أزرق', 'Blue Mom & Baby', 'mom-baby', 5.500, '{"90":5.5,"100":5.5,"120":5.5,"130":5.5,"140":5.5,"150":5.5,"160":8,"170":8}'::jsonb, array['90', '100', '120', '130', '140', '150', '160', '170']::text[], false, false, true, 13),
-  ('pj015', 'PJ015', 'pj015', 'الصاروخ', 'Rocket', 'everyone', 5.900, '{"90":5.9,"100":5.9,"110":5.9,"120":6.9,"130":6.9,"140":6.9,"150":6.9}'::jsonb, array['90', '100', '110', '120', '130', '140', '150']::text[], false, false, true, 14),
-  ('pj016', 'PJ016', 'pj016', 'خطوط حمراء ودب', 'Red Line & Bear', 'everyone', 5.900, '{"90":5.9,"100":5.9,"110":5.9,"120":6.9,"130":6.9,"140":6.9,"150":6.9}'::jsonb, array['90', '100', '110', '120', '130', '140', '150']::text[], false, false, true, 15)
+  ('pj015', 'PJ015', 'pj015', 'الصاروخ', 'Rocket', 'boys', 5.900, '{"90":5.9,"100":5.9,"110":5.9,"120":6.9,"130":6.9,"140":6.9,"150":6.9}'::jsonb, array['90', '100', '110', '120', '130', '140', '150']::text[], false, false, true, 14),
+  ('pj016', 'PJ016', 'pj016', 'خطوط حمراء ودب', 'Red Line & Bear', 'boys', 5.900, '{"90":5.9,"100":5.9,"110":5.9,"120":6.9,"130":6.9,"140":6.9,"150":6.9}'::jsonb, array['90', '100', '110', '120', '130', '140', '150']::text[], false, false, true, 15)
 on conflict (id) do update set
   code = excluded.code, slug = excluded.slug, name_ar = excluded.name_ar, name_en = excluded.name_en,
   category_id = excluded.category_id, price = excluded.price, size_prices = excluded.size_prices,

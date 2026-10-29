@@ -12,7 +12,7 @@ import { site, type Locale } from '~/config/site';
 import { useT } from '~/i18n/ui';
 import { href, routes } from '~/i18n/routes';
 import { products } from '~/data/catalog';
-import { colourPhotos, getCategory, getProduct, picSrc, sizeById } from '~/lib/art';
+import { categoriesOf, colourPhotos, getCategory, getProduct, picSrc, sizeById } from '~/lib/art';
 import { formatPrice } from '~/lib/format';
 import { priceRange } from '~/lib/order';
 import ogCard from '~/assets/brand/og-card.png';
@@ -22,6 +22,8 @@ const { locale, slug } = Astro.props;
 const t = useT(locale);
 const p = getProduct(slug)!;
 const cat = getCategory(p.categoryId);
+const cats = categoriesOf(p).flatMap((id) => getCategory(id) ?? []);
+const shares = (x: typeof p) => categoriesOf(x).some((id) => categoriesOf(p).includes(id));
 
 const media = p.colourways.map((c) => ({
   colour: c,
@@ -33,8 +35,8 @@ const thumbs = await Promise.all(
 );
 
 const related = [
-  ...products.filter((x) => x.id !== p.id && x.categoryId === p.categoryId),
-  ...products.filter((x) => x.id !== p.id && x.categoryId !== p.categoryId),
+  ...products.filter((x) => x.id !== p.id && shares(x)),
+  ...products.filter((x) => x.id !== p.id && !shares(x)),
 ].slice(0, 4);
 
 const title = `${p.name[locale]} | ${t('meta.siteName')}`;
@@ -49,7 +51,8 @@ const priceText = range === null
   : range.min === range.max ? formatPrice(range.min, locale) : t('product.from').replace('{price}', formatPrice(range.min, locale));
 const crumbs = [
   { label: t('common.home'), href: href(locale) },
-  ...(cat ? [{ label: cat.name[locale], href: href(locale, routes.collection(cat.slug)) }] : []),
+  // A product in two collections links to neither, so the trail never picks one for it.
+  ...(cats.length === 1 ? [{ label: cats[0]!.name[locale], href: href(locale, routes.collection(cats[0]!.slug)) }] : []),
   { label: p.name[locale] },
 ];
 
@@ -125,7 +128,7 @@ const isSoldOut = (id: string) => (p.stock ? !((p.stock[id] ?? 0) > 0) : false);
 
       <div class="pdp__info">
         <div class="pdp__chips">
-          {cat && <a class="chip" href={href(locale, routes.collection(cat.slug))}>{cat.name[locale]}</a>}
+          {cats.map((c) => <a class="chip" href={href(locale, routes.collection(c.slug))}>{c.name[locale]}</a>)}
           {p.sample && <span class="chip chip--sample">{t('product.sample')}</span>}
         </div>
         <h1 class="pdp__title">{p.name[locale]}</h1>
@@ -200,7 +203,7 @@ const isSoldOut = (id: string) => (p.stock ? !((p.stock[id] ?? 0) > 0) : false);
           <details>
             <summary>{t('product.delivery')}<Icon name="chevronDown" /></summary>
             <div>
-              <p>{t('product.deliveryText')}</p>
+              <p>{t('product.deliveryText', { x: formatPrice(site.commerce.delivery.omanFee, locale) })}</p>
               <p>
                 <a href={href(locale, routes.shipping)}>{t('policy.shipping')}</a> ·
                 <a href={href(locale, routes.returns)}>{t('policy.returns')}</a>

@@ -50,7 +50,10 @@ export interface Product {
   name: L10n;
   summary: L10n;
   description: L10n;
+  /** Main collection (the one stored in the database). */
   categoryId: string;
+  /** Other collections the product also appears in (e.g. both girls and boys). */
+  alsoIn?: string[];
   /** Price in OMR. null = not yet confirmed (product can be browsed, not added). */
   price: number | null;
   /** Price per size id, when sizes cost different amounts. `price` is then the lowest. */

@@ -8,7 +8,7 @@ import type { Locale } from '~/config/site';
 import type { Product } from '~/data/types';
 import { useT } from '~/i18n/ui';
 import { href, routes } from '~/i18n/routes';
-import { coverImage, getCategory, picSrc } from '~/lib/art';
+import { coverImage, getCategory, picSrc, categoriesOf } from '~/lib/art';
 import { formatPrice } from '~/lib/format';
 import { priceRange } from '~/lib/order';
 import Icon from './Icon.astro';
@@ -27,7 +27,7 @@ const range = priceRange(p);
   class="pcard"
   data-product-card
   data-id={p.id}
-  data-category={p.categoryId}
+  data-category={categoriesOf(p).join(' ')}
   data-sizes={p.sizeIds.join(' ')}
   data-colours={p.colourways.map((c) => c.id).join(' ')}
   data-price={range?.min ?? ''}

@@ -39,5 +39,4 @@ export const routes = {
   shipping: 'shipping/',
   returns: 'returns/',
   privacy: 'privacy/',
-  terms: 'terms/',
 } as const;

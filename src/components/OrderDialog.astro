@@ -3,13 +3,15 @@
  * WhatsApp handoff, presented on Nooma's star-shaped note card.
  * Never says "order placed" — the order is confirmed only by the team's reply.
  */
-import type { Locale } from '~/config/site';
+import { site, type Locale } from '~/config/site';
 import { useT } from '~/i18n/ui';
+import { formatPrice } from '~/lib/format';
 import Icon from './Icon.astro';
 import starNote from '~/assets/brand/star-note.svg';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = useT(locale);
+const omanFee = t('order.zone.omanFee').replace('{x}', formatPrice(site.commerce.delivery.omanFee, locale));
 ---
 <dialog class="order-dialog" id="order-dialog" aria-labelledby="order-title" aria-describedby="order-text">
   <button class="icon-btn order-dialog__close" type="button" data-close><Icon name="close" /><span class="visually-hidden">{t('a11y.close')}</span></button>
@@ -20,6 +22,20 @@ const t = useT(locale);
   <p id="order-text" class="muted" data-order-text>{t('order.text')}</p>
   <fieldset class="order-dialog__fields" data-order-fields hidden>
     <legend>{t('order.details')}</legend>
+    <div class="field">
+      <span class="label" id="od-zone-label">{t('order.zone')}</span>
+      <div class="zone-pick" role="radiogroup" aria-labelledby="od-zone-label" aria-describedby="od-zone-err" data-zone>
+        <label class="zone-opt">
+          <input type="radio" name="zone" value="oman" required />
+          <span><strong>{t('order.zone.oman')}</strong><small>{omanFee}</small></span>
+        </label>
+        <label class="zone-opt">
+          <input type="radio" name="zone" value="abroad" />
+          <span><strong>{t('order.zone.abroad')}</strong><small>{t('order.zone.abroadNote')}</small></span>
+        </label>
+      </div>
+      <p class="field-error" id="od-zone-err" data-err="zone" data-msg={t('order.err.zone')}></p>
+    </div>
     <div class="field">
       <label for="od-name">{t('order.name')}</label>
       <input class="input" id="od-name" name="name" dir="auto" autocomplete="name" maxlength="80" required aria-describedby="od-name-err" />

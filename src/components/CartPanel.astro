@@ -5,6 +5,7 @@
  */
 import { site, type Locale } from '~/config/site';
 import { useT } from '~/i18n/ui';
+import { formatPrice } from '~/lib/format';
 import { href, routes } from '~/i18n/routes';
 import Icon from './Icon.astro';
 import catCurled from '~/assets/brand/cat-curled.svg';
@@ -38,7 +39,7 @@ const EmptyHeading = variant === 'page' ? 'h2' : 'h3';
     )}
     <dl class="cart__totals">
       <div><dt>{t('cart.subtotal')}</dt><dd data-cart-subtotal>—</dd></div>
-      <div><dt>{t('cart.shipping')}</dt><dd class="muted">{t('cart.shippingTbc')}</dd></div>
+      <div><dt>{t('cart.shipping')}</dt><dd class="muted">{t('cart.shippingRates', { x: formatPrice(site.commerce.delivery.omanFee, locale) })}</dd></div>
       <div class="cart__total"><dt>{t('cart.total')}</dt><dd data-cart-total>—</dd></div>
     </dl>
     <button class="btn btn--wa btn--block" type="button" data-checkout>

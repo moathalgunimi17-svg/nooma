@@ -9,8 +9,9 @@ import Stars from '~/components/Stars.astro';
 import { site, type Locale } from '~/config/site';
 import { useT, countLabel, type UIKey } from '~/i18n/ui';
 import { href, routes } from '~/i18n/routes';
-import { art, artAlt, liveCategories } from '~/lib/art';
+import { art, artAlt, inCategory, liveCategories } from '~/lib/art';
 import { products } from '~/data/catalog';
+import { formatPrice } from '~/lib/format';
 import type { ArtKey } from '~/data/types';
 import logoAr from '~/assets/brand/logo-ar.png';
 import catStretch from '~/assets/brand/cat-stretch.svg';
@@ -22,7 +23,7 @@ const { locale } = Astro.props;
 const t = useT(locale);
 const cats = liveCategories();
 const featured = products.filter((p) => p.featured).slice(0, 4);
-const countIn = (id: string) => products.filter((p) => p.categoryId === id).length;
+const countIn = (id: string) => products.filter((p) => inCategory(p, id)).length;
 
 const marquee: UIKey[] = ['marquee.1', 'marquee.2', 'marquee.3', 'marquee.4', 'marquee.5'];
 
@@ -191,7 +192,7 @@ const how: { key: UIKey; icon: 'heart' | 'bag' | 'whatsapp' | 'chat' }[] = [
           <a href={href(locale, routes.shipping)}>
             <span class="service__icon"><Icon name="truck" /></span>
             <strong>{t('home.service.shipping')}</strong>
-            <span>{t('home.service.shippingText')}</span>
+            <span>{t('home.service.shippingText', { x: formatPrice(site.commerce.delivery.omanFee, locale) })}</span>
           </a>
         </li>
         <li data-reveal style="--i:1">

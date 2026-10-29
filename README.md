@@ -79,10 +79,10 @@ The `/cart/` page is excluded from the sitemap and marked `noindex`.
 
 1. The bag lives in the visitor's own browser (`localStorage`, key `nooma.cart.v1`). It holds only product id, colour,
    size and quantity. Prices are always looked up again from the catalogue, so an old bag can never show an old price.
-2. "Order on WhatsApp" asks for the customer's name, phone and delivery area (required) and email and address
-   (optional), then builds a
-   message with every item, colour, size, quantity, the subtotal, a note that delivery is confirmed on WhatsApp, those
-   delivery details and the optional gift note. The customer sends it from their own WhatsApp, so it reaches Nooma
+2. "Order on WhatsApp" asks where it goes (inside or outside Oman), the customer's name, phone and delivery area
+   (required) and email and address (optional), then builds a message with every item, code, size, quantity, the
+   subtotal, the delivery line (inside Oman: the fixed fee from `site.commerce.delivery.omanFee` and the total; outside
+   Oman: "arranged on WhatsApp"), those delivery details and the optional gift note. The customer sends it from their own WhatsApp, so it reaches Nooma
    from their number. The details are kept in `sessionStorage` for the visit only and never sent to a server.
 3. Then:
    - **`whatsappNumber` is set (current setting, `96896102882`):** `wa.me/<number>?text=<message>` opens with the
@@ -134,12 +134,12 @@ flood guard) was tested on PGlite with stand-ins for Supabase's `auth` and `stor
 
 | To change… | Edit |
 | --- | --- |
-| Contacts, WhatsApp number, announcement bar, shipping rule, sample flag | `src/config/site.ts` |
+| Contacts, WhatsApp number, announcement bar, delivery fee inside Oman, sample flag | `src/config/site.ts` |
 | Products, prices per size | `src/data/products.ts` (then `npm run catalog:sql`) |
-| Collections, sizes | `src/data/taxonomy.ts` |
+| Collections (girls, boys, أنا وماما), sizes | `src/data/taxonomy.ts` — a product in both girls and boys uses `both` in `products.ts` |
 | Product photos | `src/assets/products/`, named by code (see the README there) |
 | Size chart (fits + garment measurements, fabric) | `src/data/sizing.ts` |
-| Shipping / returns / privacy / terms wording | `src/data/policies.ts` |
+| Shipping / returns / privacy wording | `src/data/policies.ts` |
 | Every piece of interface text, Arabic and English | `src/i18n/ui.ts` |
 | Colours, type, spacing, motion | `src/styles/tokens.css` |
 
@@ -152,7 +152,7 @@ All logos, characters, the cat, the sun, the star note and the stripe pattern co
 2. **Add photos** to `src/assets/products/`, named by code (`PJ001.jpg`).
 3. ~~Set `sampleCatalog: false`~~ — done.
 4. ~~Confirm the WhatsApp number~~ — done: `+968 96102882`, set in `src/config/site.ts`.
-5. **Fill in what's marked "to be confirmed"**: shipping fees and times, returns, payment methods,
+5. **Fill in what's marked "to be confirmed"**: delivery times, returns, payment methods,
    privacy contact. Each page shows exactly which answers are still missing.
 6. **Approve the policies.** Each policy page lists what is known and what still needs an answer. Once Nooma has
    written and approved the final wording in `src/data/policies.ts`, remove the `<Pending>` draft notice in
@@ -164,11 +164,11 @@ All logos, characters, the cat, the sun, the star note and the stripe pattern co
 | --- | --- |
 | Real products, names, descriptions, prices, colours, sizes | Shop, product pages, cart |
 | Product photos | Cards, product gallery, cart |
-| Delivery fees and times, inside Oman and abroad | Shipping page, cart note, FAQ |
+| Delivery times and carriers (fee inside Oman is 2 OMR; abroad is arranged on WhatsApp) | Shipping page |
 | Returns and exchange policy | Returns page, FAQ |
-| Payment methods (transfer, cash on delivery, links…) | FAQ, terms |
+| Payment methods (transfer, cash on delivery, links…) | FAQ |
 | Care instructions (fabric: 100% cotton, from the size chart) | Product details, FAQ |
-| Legal/trading name and registration (if any) | Terms, privacy, footer |
+| Legal/trading name and registration (if any) | Privacy, footer |
 | Brand story in Nooma's own words | About page |
 | Who handles privacy requests | Privacy page |
 

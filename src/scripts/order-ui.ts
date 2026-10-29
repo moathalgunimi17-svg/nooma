@@ -9,7 +9,8 @@
  * without it, the details travel in the WhatsApp message only.
  */
 import {
-  buildOrderMessage, validEmail, validPhone, whatsappOrderUrl, type CartLine, type CustomerDetails, type ResolvedLine,
+  buildOrderMessage, validEmail, validPhone, whatsappOrderUrl, type CartLine, type CustomerDetails, type DeliveryZone,
+  type ResolvedLine,
 } from '~/lib/order';
 import { orderPayload, placeOrder } from '~/lib/orders-api';
 import { config, s } from './env';
@@ -18,14 +19,16 @@ import { openDialog, toast } from './ui';
 
 const DETAILS_KEY = 'nooma.order.details.v1';
 const FIELDS = ['name', 'phone', 'email', 'area', 'address'] as const;
-type Checked = 'name' | 'phone' | 'email' | 'area';
-const NO_DETAILS: CustomerDetails = { name: '', phone: '', email: '', area: '', address: '' };
+type Checked = 'zone' | 'name' | 'phone' | 'email' | 'area';
+const NO_DETAILS: CustomerDetails = { zone: '', name: '', phone: '', email: '', area: '', address: '' };
+const asZone = (v: unknown): DeliveryZone => (v === 'oman' || v === 'abroad' ? v : '');
 
 function loadDetails(): CustomerDetails {
   const out = { ...NO_DETAILS };
   try {
     const v = JSON.parse(sessionStorage.getItem(DETAILS_KEY) ?? 'null') as Partial<CustomerDetails> | null;
     for (const k of FIELDS) out[k] = String(v?.[k] ?? '');
+    out.zone = asZone(v?.zone);
   } catch {
     /* ignore */
   }
@@ -83,7 +86,9 @@ function present(spec: Spec, opener: HTMLElement | null) {
   const copyBtn = d.querySelector<HTMLButtonElement>('[data-order-copy]')!;
   const copyLabel = copyBtn.querySelector('.btn__label')!;
   const fields = d.querySelector<HTMLFieldSetElement>('[data-order-fields]')!;
-  const input = (name: keyof CustomerDetails) => fields.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+  const input = (name: (typeof FIELDS)[number]) => fields.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+  const zones = [...fields.querySelectorAll<HTMLInputElement>('[name="zone"]')];
+  const zoneGroup = fields.querySelector<HTMLElement>('[data-zone]')!;
   const confirmBtn = d.querySelector<HTMLButtonElement>('[data-order-confirm]')!;
   const confirmLabel = confirmBtn.querySelector('.btn__label')!;
   const openLabel = open.querySelector('.btn__label')!;
@@ -106,12 +111,15 @@ function present(spec: Spec, opener: HTMLElement | null) {
     input(k).value = saved[k];
     input(k).removeAttribute('aria-invalid');
   });
+  zones.forEach((z) => (z.checked = z.value === saved.zone));
+  zoneGroup.removeAttribute('aria-invalid');
   fields.querySelectorAll<HTMLElement>('[data-err]').forEach((e) => (e.textContent = ''));
 
   const read = (): CustomerDetails => {
     if (!withDetails) return NO_DETAILS;
     const d = { ...NO_DETAILS };
     for (const k of FIELDS) d[k] = input(k).value;
+    d.zone = asZone(zones.find((z) => z.checked)?.value);
     return d;
   };
 
@@ -125,27 +133,28 @@ function present(spec: Spec, opener: HTMLElement | null) {
   const showError = (name: Checked, on: boolean) => {
     const err = fields.querySelector<HTMLElement>(`[data-err="${name}"]`)!;
     err.textContent = on ? err.dataset.msg ?? '' : '';
-    input(name).setAttribute('aria-invalid', String(on));
+    (name === 'zone' ? zoneGroup : input(name)).setAttribute('aria-invalid', String(on));
   };
-  /** Name, phone and area are required for an order; email and address are optional. */
+  /** Where it goes, name, phone and area are required for an order; email and address are optional. */
   const valid = (): boolean => {
     if (!withDetails) return true;
     const v = read();
     const bad: Record<Checked, boolean> = {
+      zone: v.zone === '',
       name: v.name.trim().length < 2,
       phone: !validPhone(v.phone),
       email: v.email.trim() !== '' && !validEmail(v.email),
       area: v.area.trim().length < 2,
     };
     (Object.keys(bad) as Checked[]).forEach((k) => showError(k, bad[k]));
-    const first = (['name', 'phone', 'email', 'area'] as const).find((k) => bad[k]);
-    if (first) input(first).focus();
+    const first = (['zone', 'name', 'phone', 'email', 'area'] as const).find((k) => bad[k]);
+    if (first) (first === 'zone' ? zones[0]! : input(first)).focus();
     return !first;
   };
 
   fields.oninput = (e) => {
     const el = e.target as HTMLInputElement;
-    if (el.getAttribute('aria-invalid') === 'true') showError(el.name as Checked, false);
+    if ((el.name === 'zone' ? zoneGroup : el).getAttribute('aria-invalid') === 'true') showError(el.name as Checked, false);
     saveDetails(read());
     refresh();
   };
@@ -229,6 +238,9 @@ function strings() {
     subtotal: s('order.msg.subtotal'),
     priceTbc: s('order.msg.priceTbc'),
     shippingNote: s('order.msg.shipping'),
+    deliveryOman: s('order.msg.deliveryOman'),
+    deliveryAbroad: s('order.msg.deliveryAbroad'),
+    total: s('order.msg.total'),
     giftNote: s('order.msg.gift'),
     sampleNote: s('order.msg.sample'),
     closing: s('order.msg.closing'),
@@ -248,7 +260,7 @@ export function startCheckout(lines: ResolvedLine[], opener: HTMLElement | null)
   const giftNote = cart.giftNote;
   present(
     {
-      build: (customer, orderId) => buildOrderMessage(lines, config.locale, strings(), { giftNote, sample, customer, orderId }),
+      build: (customer, orderId) => buildOrderMessage(lines, config.locale, strings(), { giftNote, sample, customer, orderId, omanFee: config.omanFee }),
       withDetails: true,
       lines,
       giftNote,
@@ -265,7 +277,7 @@ export function startSingle(lines: ResolvedLine[], fallbackName: string, opener:
     const sample = config.sample && lines.some((l) => l.product.sample);
     present(
       {
-        build: (customer, orderId) => buildOrderMessage(lines, config.locale, strings(), { sample, customer, orderId }),
+        build: (customer, orderId) => buildOrderMessage(lines, config.locale, strings(), { sample, customer, orderId, omanFee: config.omanFee }),
         withDetails: true,
         lines,
       },

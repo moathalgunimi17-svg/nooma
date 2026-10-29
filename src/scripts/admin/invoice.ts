@@ -5,7 +5,7 @@
  * Internal notes are never printed.
  */
 import { $, h, money, sizeLabel } from './core';
-import type { Order } from './orders';
+import { ZONES, type Order } from './orders';
 import { roundOmr } from '~/lib/format';
 
 const dateOnly = new Intl.DateTimeFormat('ar-OM-u-nu-latn', { dateStyle: 'long' });
@@ -35,6 +35,8 @@ function fill(o: Order, delivery: number | null) {
         h('dt', {}, 'المنطقة'), h('dd', {}, o.customer_area),
         o.customer_address ? h('dt', {}, 'العنوان') : null,
         o.customer_address ? h('dd', {}, o.customer_address) : null,
+        o.delivery_zone ? h('dt', {}, 'التوصيل') : null,
+        o.delivery_zone ? h('dd', {}, ZONES[o.delivery_zone]) : null,
       ),
     ),
 

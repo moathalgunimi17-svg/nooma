@@ -105,7 +105,11 @@ export interface OrderMessageStrings {
   qty: string;
   subtotal: string;
   priceTbc: string;
+  /** Before the customer picks where the order goes. */
   shippingNote: string;
+  deliveryOman: string;
+  deliveryAbroad: string;
+  total: string;
   giftNote: string;
   sampleNote: string;
   closing: string;
@@ -118,8 +122,12 @@ export interface OrderMessageStrings {
   address: string;
 }
 
+/** Inside Oman (fixed fee) or outside (fee agreed on WhatsApp); '' until chosen. */
+export type DeliveryZone = '' | 'oman' | 'abroad';
+
 /** Delivery details the customer types into the order dialog. */
 export interface CustomerDetails {
+  zone: DeliveryZone;
   name: string;
   phone: string;
   email: string;
@@ -154,7 +162,7 @@ export function buildOrderMessage(
   lines: ResolvedLine[],
   locale: Locale,
   s: OrderMessageStrings,
-  opts: { giftNote?: string; sample?: boolean; customer?: CustomerDetails; orderId?: number } = {},
+  opts: { giftNote?: string; sample?: boolean; customer?: CustomerDetails; orderId?: number; omanFee?: number } = {},
 ): string {
   const t = totals(lines);
   const rows = lines.map((l, i) => {
@@ -171,7 +179,15 @@ export function buildOrderMessage(
       ? `${s.subtotal}: ${formatPrice(t.subtotal, locale)} + ${s.priceTbc}`
       : `${s.subtotal}: ${formatPrice(t.subtotal, locale)}`,
   );
-  parts.push(s.shippingNote);
+  const zone = opts.customer?.zone;
+  if (zone === 'oman' && opts.omanFee !== undefined) {
+    parts.push(`${s.deliveryOman}: ${formatPrice(opts.omanFee, locale)}`);
+    if (!t.hasUnpriced) parts.push(`${s.total}: ${formatPrice(roundOmr(t.subtotal + opts.omanFee), locale)}`);
+  } else if (zone === 'abroad') {
+    parts.push(s.deliveryAbroad);
+  } else {
+    parts.push(s.shippingNote);
+  }
   const name = oneLine(opts.customer?.name, 80);
   const phone = asciiDigits(oneLine(opts.customer?.phone, 24));
   const email = oneLine(opts.customer?.email, 120);

@@ -62,7 +62,7 @@ if (root) {
     for (const card of cards) {
       const p = productById.get(card.dataset.id!);
       const ok =
-        (!st.c || card.dataset.category === st.c) &&
+        (!st.c || card.dataset.category!.split(' ').includes(st.c)) &&
         (!st.sizes.length || st.sizes.some((sz) => card.dataset.sizes!.split(' ').includes(sz))) &&
         (!st.colours.length || st.colours.some((col) => card.dataset.colours!.split(' ').includes(col))) &&
         (!st.q || (p ? matches(p.search, st.q) : false));

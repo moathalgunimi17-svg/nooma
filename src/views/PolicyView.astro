@@ -15,7 +15,7 @@ const t = useT(locale);
 const p = policies[doc];
 const title = t(`policy.${doc}` as UIKey);
 const desc = t(`policy.${doc}Desc` as UIKey);
-const others = (['shipping', 'returns', 'privacy', 'terms'] as const).filter((k) => k !== doc);
+const others = (['shipping', 'returns', 'privacy'] as const).filter((k) => k !== doc);
 ---
 <Base locale={locale} path={routes[doc]} title={`${title} | ${t('meta.siteName')}`} description={desc}>
   <div class="container page">

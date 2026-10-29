@@ -111,6 +111,9 @@ create table if not exists public.orders (
   sample boolean not null default false,
   admin_note text check (admin_note is null or length(admin_note) <= 2000)
 );
+-- Delivery: inside Oman at a fixed fee (set in place_order), outside Oman agreed on WhatsApp.
+alter table public.orders add column if not exists delivery_zone text check (delivery_zone in ('oman', 'abroad'));
+alter table public.orders add column if not exists delivery_fee numeric(10, 3);
 create index if not exists orders_created_at on public.orders (created_at desc);
 create index if not exists orders_phone_recent on public.orders (customer_phone, created_at desc);
 drop trigger if exists orders_touch on public.orders;
@@ -131,10 +134,12 @@ create policy "admins delete orders" on public.orders for delete to authenticate
   payload = {
     locale: 'ar' | 'en',
     giftNote?: string,
-    customer: { name, phone, email?, area, address? },
+    customer: { zone: 'oman' | 'abroad', name, phone, email?, area, address? },
     lines: [{ productId, colourId, sizeId, qty }]
   }
   Prices are read from the products table (the size's own price when set), never from the browser.
+  Delivery inside Oman costs a fixed fee (keep it equal to site.commerce.delivery.omanFee);
+  outside Oman the fee is agreed on WhatsApp, so it stays empty.
   Returns { id, subtotal }.
 */
 create or replace function public.place_order(payload jsonb) returns jsonb
@@ -146,6 +151,8 @@ declare
   v_phone text := btrim(coalesce(c ->> 'phone', ''));
   v_email text := nullif(btrim(coalesce(c ->> 'email', '')), '');
   v_area text := btrim(coalesce(c ->> 'area', ''));
+  v_zone text := case when c ->> 'zone' in ('oman', 'abroad') then c ->> 'zone' end;
+  v_fee numeric(10, 3);
   v_address text := left(nullif(btrim(coalesce(c ->> 'address', '')), ''), 200);
   v_gift text := left(nullif(btrim(coalesce(payload ->> 'giftNote', '')), ''), 240);
   v_locale text := case when payload ->> 'locale' = 'en' then 'en' else 'ar' end;
@@ -176,6 +183,10 @@ begin
   if length(v_area) < 2 or length(v_area) > 80 then
     raise exception 'invalid_area' using errcode = '22023';
   end if;
+  if v_zone is null then
+    raise exception 'invalid_zone' using errcode = '22023';
+  end if;
+  v_fee := case when v_zone = 'oman' then 2.000 end;
   if jsonb_typeof(payload -> 'lines') is distinct from 'array'
      or jsonb_array_length(payload -> 'lines') not between 1 and 30 then
     raise exception 'invalid_lines' using errcode = '22023';
@@ -213,8 +224,8 @@ begin
   end loop;
 
   insert into public.orders (locale, customer_name, customer_phone, customer_email, customer_area,
-                             customer_address, gift_note, items, subtotal, sample)
-  values (v_locale, v_name, v_phone, v_email, v_area, v_address, v_gift, v_items, v_subtotal, v_sample)
+                             customer_address, gift_note, items, subtotal, sample, delivery_zone, delivery_fee)
+  values (v_locale, v_name, v_phone, v_email, v_area, v_address, v_gift, v_items, v_subtotal, v_sample, v_zone, v_fee)
   returning id into v_id;
   return jsonb_build_object('id', v_id, 'subtotal', v_subtotal);
 end
