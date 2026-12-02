@@ -13,8 +13,10 @@ const between = (from, to) => {
   return setup.slice(a, b + to.length);
 };
 const schema = [
+  between('create or replace function public.is_admin', 'grant execute on function public.is_admin() to anon, authenticated;'),
   between("-- Nooma's product list", 'check (length(name_ar) <= 60);'),
   between('-- Delivery: inside Oman', 'add column if not exists delivery_fee numeric(10, 3);'),
+  between('-- Flood guard per connection', 'revoke all on public.order_throttle from anon, authenticated;'),
   between('create or replace function public.place_order', 'grant execute on function public.place_order(jsonb) to anon, authenticated;'),
 ].join('\n\n');
 

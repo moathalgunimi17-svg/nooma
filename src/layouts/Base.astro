@@ -11,6 +11,7 @@ import { site, type Locale } from '~/config/site';
 import { useT, dict } from '~/i18n/ui';
 import { href, routes } from '~/i18n/routes';
 import { clientCatalog } from '~/lib/art';
+import { safeJson } from '~/lib/json';
 import stripes from '~/assets/brand/stripes.svg';
 import ogFallback from '~/assets/brand/og-card.png';
 import { getImage } from 'astro:assets';
@@ -85,7 +86,6 @@ const orgLd = {
   email: site.contact.email,
   sameAs: [site.contact.instagramUrl],
 };
-const safeJson = (v: unknown) => JSON.stringify(v).replaceAll('<', String.fromCharCode(92) + 'u003c');
 const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
 ---
 <!doctype html>

@@ -12,6 +12,7 @@ import '~/styles/base.css';
 import '~/styles/admin.css';
 import { Image } from 'astro:assets';
 import { site } from '~/config/site';
+import { safeJson } from '~/lib/json';
 import { categories, sizes } from '~/data/taxonomy';
 import { artKeys } from '~/data/remote';
 import Icon from '~/components/Icon.astro';
@@ -26,7 +27,22 @@ const adminConfig = {
   sampleCatalog: site.sampleCatalog,
   catalogSource: site.catalogSource,
 };
-const safeJson = (v: unknown) => JSON.stringify(v).replaceAll('<', String.fromCharCode(92) + 'u003c');
+// Content-Security-Policy: the admin holds a signed-in session, so only this site's own
+// scripts may run, and the page may only talk to this site and Supabase. (Production
+// build only — the dev server injects inline scripts and styles of its own.)
+const sb = site.backend ? new URL(site.backend.supabaseUrl).origin : '';
+const csp = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${sb}`,
+  "font-src 'self' data:",
+  `connect-src 'self' ${sb} ${sb.replace(/^https:/, 'wss:')}`,
+  "object-src 'none'",
+  "frame-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+].map((d) => d.trim()).join('; ');
 ---
 <!doctype html>
 <html lang="ar" dir="rtl">
@@ -35,6 +51,7 @@ const safeJson = (v: unknown) => JSON.stringify(v).replaceAll('<', String.fromCh
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="referrer" content="no-referrer" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
     <meta name="theme-color" content="#56618E" />
     <title>لوحة نُومة</title>
     <link rel="icon" type="image/png" sizes="64x64" href={`${import.meta.env.BASE_URL}favicon.png`} />

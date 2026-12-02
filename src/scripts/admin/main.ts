@@ -6,6 +6,12 @@ import { initPublish } from './publish';
 
 type View = 'boot' | 'config' | 'login' | 'app';
 
+// Never work inside another site's frame (it could trick a signed-in admin into clicks).
+if (window.top !== window.self) {
+  document.documentElement.hidden = true;
+  throw new Error('Nooma admin refuses to run inside a frame');
+}
+
 function show(view: View) {
   $$('[data-view]').forEach((el) => (el.hidden = el.dataset.view !== view));
 }
