@@ -68,6 +68,10 @@ if (root) {
         (!st.q || (p ? matches(p.search, st.q) : false));
       card.hidden = !ok;
       if (ok) shown++;
+      // A product with its own photo for the chosen collection shows that one.
+      const covers = [...card.querySelectorAll<HTMLElement>('[data-cover]')];
+      const pick = covers.some((el) => el.dataset.cover === st.c) ? st.c : '';
+      covers.forEach((el) => (el.hidden = el.dataset.cover !== pick));
     }
 
     const num = (v: string | undefined) => (v ? Number(v) : Number.POSITIVE_INFINITY);

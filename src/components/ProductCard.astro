@@ -8,19 +8,29 @@ import type { Locale } from '~/config/site';
 import type { Product } from '~/data/types';
 import { useT } from '~/i18n/ui';
 import { href, routes } from '~/i18n/routes';
-import { coverImage, getCategory, picSrc, categoriesOf } from '~/lib/art';
+import { coverImage, collectionCovers, getCategory, picSrc, categoriesOf } from '~/lib/art';
 import { formatPrice } from '~/lib/format';
 import { priceRange } from '~/lib/order';
 import Icon from './Icon.astro';
 
-interface Props { product: Product; locale: Locale; index?: number; eager?: boolean }
-const { product: p, locale, index = 0, eager = false } = Astro.props;
+interface Props {
+  product: Product;
+  locale: Locale;
+  index?: number;
+  eager?: boolean;
+  /** The collection being browsed: a product with its own photo for it (PJ012@girls.png) shows that one. */
+  collection?: string;
+}
+const { product: p, locale, index = 0, eager = false, collection } = Astro.props;
 const t = useT(locale);
 const cat = getCategory(p.categoryId);
 const first = p.colourways[0]!;
 const url = href(locale, routes.product(p.slug));
 const tint = cat?.tint ?? 'lavender';
 const cover = coverImage(p, first);
+// Every cover is rendered; the shop filter shows the one for the chosen collection.
+const covers = Object.entries(collectionCovers(p));
+const forCollection = covers.some(([id]) => id === collection) ? collection : '';
 const range = priceRange(p);
 ---
 <article
@@ -40,14 +50,18 @@ const range = priceRange(p);
   <a class="pcard__media" href={url} tabindex="-1" aria-hidden="true">
     <span class="pcard__hole"></span>
     {cover ? (
-      <Image
-        class="pcard__img"
-        {...picSrc(cover)}
-        alt=""
-        widths={[240, 360, 480]}
-        sizes="(max-width: 640px) 46vw, (max-width: 1100px) 30vw, 260px"
-        loading={eager ? 'eager' : 'lazy'}
-      />
+      [['', cover] as const, ...covers].map(([id, pic]) => (
+        <Image
+          class="pcard__img"
+          data-cover={id}
+          hidden={id !== forCollection}
+          {...picSrc(pic)}
+          alt=""
+          widths={[240, 360, 480]}
+          sizes="(max-width: 640px) 46vw, (max-width: 1100px) 30vw, 260px"
+          loading={eager && id === forCollection ? 'eager' : 'lazy'}
+        />
+      ))
     ) : (
       <span class="photo-slot pcard__slot" dir="ltr">{p.code}</span>
     )}

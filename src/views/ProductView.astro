@@ -30,9 +30,16 @@ const media = p.colourways.map((c) => ({
   images: colourPhotos(p, c),
   alt: [p.name[locale], c.name[locale]].filter(Boolean).join(' — '),
 }));
+// One thumbnail per photo; "colour:n" names the slide it shows.
 const thumbs = await Promise.all(
-  media.flatMap((m) => m.images.map(async (img) => ({ colour: m.colour.id, src: (await getImage({ ...picSrc(img), width: 160, format: 'webp' })).src }))),
+  media.flatMap((m) => m.images.map(async (img, n) => ({
+    colour: m.colour.id,
+    photo: `${m.colour.id}:${n}`,
+    n,
+    src: (await getImage({ ...picSrc(img), width: 160, format: 'webp' })).src,
+  }))),
 );
+const manyPerColour = media.some((m) => m.images.length > 1);
 
 const related = [
   ...products.filter((x) => x.id !== p.id && shares(x)),
@@ -94,31 +101,36 @@ const isSoldOut = (id: string) => (p.stock ? !((p.stock[id] ?? 0) > 0) : false);
       <div class="pdp__gallery" style={`--tint: var(--tint-${tint})`}>
         <div class="pdp__stage">
           <span class="pdp__hole" aria-hidden="true"></span>
-          {media.map((m, i) => (
-            <figure class="pdp__slide" data-colour-slide={m.colour.id} hidden={i !== 0}>
-              {m.images[0] ? (
-                <Image
-                  {...picSrc(m.images[0])}
-                  alt={m.alt}
-                  widths={[360, 560, 760]}
-                  sizes="(max-width: 900px) 90vw, 560px"
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  fetchpriority={i === 0 ? 'high' : undefined}
-                />
-              ) : (
+          {media.map((m, i) =>
+            m.images.length ? (
+              m.images.map((img, n) => (
+                <figure class="pdp__slide" data-colour-slide={m.colour.id} data-photo={`${m.colour.id}:${n}`} hidden={i !== 0 || n !== 0}>
+                  <Image
+                    {...picSrc(img)}
+                    alt={m.alt}
+                    widths={[360, 560, 760]}
+                    sizes="(max-width: 900px) 90vw, 560px"
+                    loading={i === 0 && n === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 && n === 0 ? 'high' : undefined}
+                  />
+                </figure>
+              ))
+            ) : (
+              <figure class="pdp__slide" data-colour-slide={m.colour.id} hidden={i !== 0}>
                 <span class="photo-slot pdp__slot" dir="ltr">{p.code}</span>
-              )}
-            </figure>
-          ))}
+              </figure>
+            ),
+          )}
         </div>
         {thumbs.length > 1 && (
-          <div class="pdp__thumbs" role="group" aria-label={t('product.colour')}>
+          <div class="pdp__thumbs" role="group" aria-label={t(manyPerColour ? 'product.photos' : 'product.colour')}>
             {thumbs.map((th, i) => {
               const c = p.colourways.find((x) => x.id === th.colour)!;
+              const label = [c.name[locale], manyPerColour ? t('product.photoN').replace('{n}', String(th.n + 1)) : ''].filter(Boolean).join(' — ');
               return (
-                <button type="button" class="pdp__thumb" data-thumb={th.colour} aria-pressed={i === 0 ? 'true' : 'false'} style={`--sw: ${c.swatch}`}>
+                <button type="button" class="pdp__thumb" data-thumb={th.photo} data-colour={th.colour} aria-pressed={i === 0 ? 'true' : 'false'} style={`--sw: ${c.swatch}`}>
                   <img src={th.src} alt="" width="80" height="96" decoding="async" />
-                  <span class="visually-hidden">{c.name[locale]}</span>
+                  <span class="visually-hidden">{label}</span>
                 </button>
               );
             })}

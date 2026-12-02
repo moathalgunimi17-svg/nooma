@@ -28,16 +28,18 @@ if (root) {
     };
   };
 
-  // Colour → swap the image with a soft crossfade, keep thumbs in sync.
-  function showColour(id: string) {
+  // Colour (or one of its photos) → swap the image with a soft crossfade, keep thumbs in sync.
+  function showColour(id: string, photo?: string) {
+    const target = slides.find((sl) => sl.dataset.colourSlide === id && (!photo || sl.dataset.photo === photo))
+      ?? slides.find((sl) => sl.dataset.colourSlide === id);
     for (const sl of slides) {
-      const on = sl.dataset.colourSlide === id;
+      const on = sl === target;
       if (on && sl.hidden) {
         sl.hidden = false;
         if (!reducedMotion()) sl.animate([{ opacity: 0, transform: 'scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.22,1,0.36,1)' });
       } else if (!on) sl.hidden = true;
     }
-    thumbs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.thumb === id)));
+    thumbs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.thumb === target?.dataset.photo)));
     const input = form.querySelector<HTMLInputElement>(`input[name="colour"][value="${CSS.escape(id)}"]`);
     if (input && !input.checked) input.checked = true;
     if (colourName && input) colourName.textContent = input.dataset.name ?? '';
@@ -58,7 +60,7 @@ if (root) {
       sizeList.classList.remove('is-invalid');
     }
   });
-  thumbs.forEach((t) => t.addEventListener('click', () => showColour(t.dataset.thumb!)));
+  thumbs.forEach((t) => t.addEventListener('click', () => showColour(t.dataset.colour!, t.dataset.thumb)));
 
   // Quantity stepper.
   const syncQty = () => {

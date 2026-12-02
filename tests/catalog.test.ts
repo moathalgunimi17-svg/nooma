@@ -90,6 +90,9 @@ describe("Nooma's product list", () => {
     const by = (code: string) => products.find((p) => p.code === code)!;
     expect(by('PJ011').categoryId).toBe('mom-baby');
     expect(by('PJ015').alsoIn).toEqual(['girls']);
+    // Mom-and-daughter set also sold for the girl alone.
+    expect(by('PJ012').categoryId).toBe('mom-baby');
+    expect(by('PJ012').alsoIn).toEqual(['girls']);
   });
 
   it('never carries cost or profit', () => {

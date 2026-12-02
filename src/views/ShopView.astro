@@ -125,7 +125,7 @@ const crumbs = [
 
       <div class="shop__results">
         <div class="pgrid" data-f-grid>
-          {list.map((p, i) => <ProductCard product={p} locale={locale} index={i} eager={i < 2} />)}
+          {list.map((p, i) => <ProductCard product={p} locale={locale} index={i} eager={i < 2} collection={cat?.id} />)}
         </div>
         <div class="shop__empty" data-f-empty hidden>
           <img src={catCurled.src} width="160" height="148" alt="" loading="lazy" />

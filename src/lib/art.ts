@@ -55,9 +55,19 @@ const codePhotos = (code: string): Pic[] =>
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
     .map((k) => photoFiles[k]!.default);
 
+/** "PJ012@girls.png" → the photo a product shows in that collection (the girl alone in the girls' one). */
+export const collectionCovers = (p: Product): Record<string, Pic> => {
+  const out: Record<string, Pic> = {};
+  for (const k of Object.keys(photoFiles)) {
+    const m = /\/([^/@]+)@([a-z-]+)\.[^./]+$/i.exec(k);
+    if (p.code && m && m[1]!.toUpperCase() === p.code.toUpperCase()) out[m[2]!.toLowerCase()] = photoFiles[k]!.default;
+  }
+  return out;
+};
+
 /** A colourway's photos (the first colourway also gets the photos named after the product code). */
 export const colourPhotos = (p: Product, c: Colourway): Pic[] => [
-  ...(p.code && c === p.colourways[0] ? codePhotos(p.code) : []),
+  ...(p.code && c === p.colourways[0] ? [...codePhotos(p.code), ...Object.values(collectionCovers(p))] : []),
   ...c.photos
     .map((f) => (/^https:\/\//.test(f) ? f : photoFiles[`/src/assets/products/${f}`]?.default))
     .filter((x): x is Pic => !!x),

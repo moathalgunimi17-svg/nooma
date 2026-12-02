@@ -4,8 +4,9 @@
  * - Only the selling price is used. Cost and profit never belong in this file.
  * - A size is listed only when the sheet has stock for it. If the sheet has no
  *   selling price for the whole product, it shows "price on request" and can't be added to the bag.
- * - Photos: save them in src/assets/products/ named after the code (PJ001.jpg,
- *   PJ001-2.jpg…). Until then the code is shown where the photo goes.
+ * - Photos: save them in src/assets/products/ named after the code (PJ001.png,
+ *   PJ001-2.png…). Until then the code is shown where the photo goes.
+ *   PJ012@girls.png = the photo shown for that product in the girls' collection.
  * - After changing anything here, run `npm run catalog:sql` and paste
  *   supabase/catalog.sql into Supabase's SQL Editor so orders keep being recorded.
  */
@@ -66,7 +67,8 @@ export const products: Product[] = [
   product('PJ010', { ar: 'الدب الأخضر', en: 'Green Bear' }, both, { ...range(kids, 4.5), ...range(big, 5.5) }),
   product('PJ011', { ar: 'ماما وبيبي وردي', en: 'Pink Mom & Baby' }, 'mom-baby',
     { ...range(['90', '100', '110'], 5.9), ...range(['120', '130', '140', '150'], 6.9), ...range(['160', '170'], 9) }),
-  product('PJ012', { ar: 'ماما وبيبي أزرق', en: 'Blue Mom & Baby' }, 'mom-baby',
+  // Also sold for girls alone: the girls' collection shows PJ012@girls.png (the girl on her own).
+  product('PJ012', { ar: 'ماما وبيبي أزرق', en: 'Blue Mom & Baby' }, ['mom-baby', 'girls'],
     { ...range(['90', '100', '110'], 5.9), ...range(['120', '130', '140', '150'], 6.9), ...range(['160', '170'], 9) }),
   // No selling price in the sheet yet.
   product('PJ013', { ar: 'ماما وبيبي أصفر', en: 'Yellow Mom & Baby' }, 'mom-baby',
