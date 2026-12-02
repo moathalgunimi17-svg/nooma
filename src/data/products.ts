@@ -70,8 +70,8 @@ export const products: Product[] = [
   // Also sold for girls alone: the girls' collection shows PJ012@girls.png (the girl on her own).
   product('PJ012', { ar: 'ماما وبيبي أزرق', en: 'Blue Mom & Baby' }, ['mom-baby', 'girls'],
     { ...range(['90', '100', '110'], 5.9), ...range(['120', '130', '140', '150'], 6.9), ...range(['160', '170'], 9) }),
-  // No selling price in the sheet yet.
-  product('PJ013', { ar: 'ماما وبيبي أصفر', en: 'Yellow Mom & Baby' }, 'mom-baby',
+  // No selling price in the sheet yet. Also sold for girls alone (PJ013@girls.png in the girls' collection).
+  product('PJ013', { ar: 'ماما وبيبي أصفر', en: 'Yellow Mom & Baby' }, ['mom-baby', 'girls'],
     range(['90', '100', '110', '120', '130', '140', '150', '160', '170'], null)),
   // 110 has no stock in the sheet.
   product('PJ014', { ar: 'ماما وبيبي أزرق', en: 'Blue Mom & Baby' }, 'mom-baby',
