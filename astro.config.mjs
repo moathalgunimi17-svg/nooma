@@ -11,6 +11,8 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'always',
+  // Astro 7 defaults to JSX-style whitespace (drops the space between inline tags); keep the HTML behaviour.
+  compressHTML: true,
   build: { format: 'directory' },
   i18n: {
     defaultLocale: 'ar',
