@@ -4,7 +4,10 @@ import sitemap from '@astrojs/sitemap';
 
 // SITE_URL / BASE_PATH let the same build deploy to nooma.om or to a
 // GitHub Pages preview (e.g. BASE_PATH=/nooma/) without code changes.
-const site = process.env.SITE_URL ?? 'https://nooma.om';
+// On Vercel: production uses the project's production domain (nooma.om once it is attached,
+// until then *.vercel.app, which stays out of search results); preview deploys use their own URL.
+const vercelHost = process.env.VERCEL_ENV === 'production' ? process.env.VERCEL_PROJECT_PRODUCTION_URL : process.env.VERCEL_URL;
+const site = process.env.SITE_URL ?? (vercelHost ? `https://${vercelHost}` : 'https://nooma.om');
 const base = process.env.BASE_PATH ?? '/';
 
 export default defineConfig({

@@ -1,0 +1,42 @@
+# Rebuilds the site from the admin database and publishes it to GitHub Pages.
+# Runs when the admin presses "نشر الآن" (via the `publish` Supabase function),
+# when code is pushed to main, or by hand from the Actions tab.
+name: Publish site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'supabase/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SITE_URL: https://moathalgunimi17-svg.github.io
+      BASE_PATH: /nooma/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node tools/check-links.mjs
+      - name: Push the built site to gh-pages
+        run: |
+          touch dist/.nojekyll
+          cd dist
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="nooma-publish" -c user.email="actions@users.noreply.github.com" commit -qm "Publish $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
