@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers (same rules as vercel.json). GitHub Pages ignores this file.
+# Cloudflare Pages response headers: security headers for every page, a locked-down admin, long cache for hashed assets.
 /*
   Strict-Transport-Security: max-age=63072000; includeSubDomains
   X-Content-Type-Options: nosniff
