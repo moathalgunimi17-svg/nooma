@@ -6,7 +6,6 @@ import '~/styles/product.css';
 import Breadcrumbs from '~/components/Breadcrumbs.astro';
 import ProductCard from '~/components/ProductCard.astro';
 import SizeTable from '~/components/SizeTable.astro';
-import Pending from '~/components/Pending.astro';
 import Icon from '~/components/Icon.astro';
 import { site, type Locale } from '~/config/site';
 import { useT } from '~/i18n/ui';
@@ -220,7 +219,6 @@ const isSoldOut = (id: string) => (p.stock ? !((p.stock[id] ?? 0) > 0) : false);
                 <a href={href(locale, routes.shipping)}>{t('policy.shipping')}</a> ·
                 <a href={href(locale, routes.returns)}>{t('policy.returns')}</a>
               </p>
-              <Pending locale={locale} />
             </div>
           </details>
           <details>

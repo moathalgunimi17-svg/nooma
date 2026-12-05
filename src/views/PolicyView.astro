@@ -3,7 +3,6 @@ import Base from '~/layouts/Base.astro';
 import '~/styles/shop.css';
 import '~/styles/content.css';
 import Breadcrumbs from '~/components/Breadcrumbs.astro';
-import Pending from '~/components/Pending.astro';
 import Icon from '~/components/Icon.astro';
 import { site, type Locale } from '~/config/site';
 import { useT, type UIKey } from '~/i18n/ui';
@@ -23,13 +22,7 @@ const others = (['shipping', 'returns', 'privacy'] as const).filter((k) => k !==
     <div class="policy">
       <article class="prose">
         <h1>{title}</h1>
-        <Pending locale={locale} />
-        <h2>{t('policy.known')}</h2>
         <ul>{p.known.map((k) => <li>{k[locale]}</li>)}</ul>
-        <h2>{t('policy.needs')}</h2>
-        <ul class="policy__needs" role="list">
-          {p.needs.map((n) => <li><Icon name="info" /> {n[locale]}</li>)}
-        </ul>
       </article>
       <aside class="page__card policy__aside">
         <h2>{t('nav.help')}</h2>

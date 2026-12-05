@@ -57,7 +57,7 @@ export const site = {
    * Set enabled:false to hide it.
    */
   announcement: {
-    enabled: true,
+    enabled: false,
     ar: 'نوصل لجميع دول العالم — والطلب سهل عبر الواتساب',
     en: 'We deliver worldwide — ordering is easy on WhatsApp',
   },

@@ -4,7 +4,6 @@ import Base from '~/layouts/Base.astro';
 import '~/styles/shop.css';
 import '~/styles/content.css';
 import Breadcrumbs from '~/components/Breadcrumbs.astro';
-import Pending from '~/components/Pending.astro';
 import Icon from '~/components/Icon.astro';
 import Stars from '~/components/Stars.astro';
 import type { Locale } from '~/config/site';
@@ -43,7 +42,6 @@ const palette = [
         <p class="page__lead">{t('about.lead')}</p>
         <p>{t('about.p1')}</p>
         <p>{t('about.p2')}</p>
-        <Pending locale={locale} text={t('about.storyPending')} />
         <a class="btn" href={href(locale, routes.shop)}>{t('about.cta')} <Icon name="arrow" class="flip-rtl" /></a>
       </div>
       <div class="about__art">
