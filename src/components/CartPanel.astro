@@ -51,7 +51,7 @@ const cardPay = !!site.backend && site.payments.card;
     <button class="btn btn--wa btn--block" type="button" data-checkout>
       <Icon name="whatsapp" /> <span class="btn__label">{t('cart.checkout')}</span>
     </button>
-    <p class="cart__note"><Icon name={cardPay ? 'lock' : 'info'} /> {t(cardPay ? 'cart.notePay' : 'cart.note')}</p>
+    {!cardPay && <p class="cart__note"><Icon name="info" /> {t('cart.note')}</p>}
     {variant === 'drawer' && (
       <a class="link-arrow cart__page-link" href={href(locale, routes.cart)}>{t('cart.viewBag')} <Icon name="arrow" /></a>
     )}

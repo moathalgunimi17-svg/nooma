@@ -164,7 +164,6 @@ const ar = {
   'cart.giftHint': 'حتى 240 حرفاً. يؤكد الفريق التفاصيل معك.',
   'cart.note': 'الطلب لا يُعتبر مؤكداً أو مدفوعاً حتى يرد عليك فريق نُومة.',
   'cart.payCard': 'الدفع بالبطاقة',
-  'cart.notePay': 'الدفع بالبطاقة آمن عبر ثواني، للتوصيل داخل عُمان. أو أرسلي الطلب على الواتساب ويتفق معك الفريق على الدفع.',
   'cart.items': '{n} قطع',
   'cart.updated': 'تم تحديث الحقيبة',
 
@@ -516,7 +515,6 @@ const en = {
   'cart.giftHint': 'Up to 240 characters. The team confirms the details with you.',
   'cart.note': 'Your order is not confirmed or paid until the Nooma team replies.',
   'cart.payCard': 'Pay by card',
-  'cart.notePay': 'Card payment is secure through Thawani, for delivery inside Oman. Or send the order on WhatsApp and the team will arrange payment with you.',
   'cart.items': '{n} items',
   'cart.updated': 'Bag updated',
 
