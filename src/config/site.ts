@@ -80,7 +80,7 @@ export const site = {
    * supabase/payments.sql has run and the `pay` function is deployed with its
    * secrets — see README "Card payments". Off → orders go to WhatsApp as before.
    */
-  payments: { card: false },
+  payments: { card: true },
 
   /**
    * Where the shop's products come from:
