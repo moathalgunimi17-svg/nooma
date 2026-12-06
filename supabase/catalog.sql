@@ -5,6 +5,12 @@
 -- The last result should list all 16 products.
 begin;
 
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public, pg_temp
+as $$ select exists (select 1 from public.admins where user_id = auth.uid()) $$;
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- Nooma's product list (src/data/products.ts): the product code, and a price per size
 -- when sizes cost different amounts ({"100": 4.7, "130": 5.7}). A single-colour product
 -- has no colour name.
@@ -17,8 +23,19 @@ alter table public.colourways add constraint colourways_name_ar_check check (len
 alter table public.orders add column if not exists delivery_zone text check (delivery_zone in ('oman', 'abroad'));
 alter table public.orders add column if not exists delivery_fee numeric(10, 3);
 
+-- Flood guard per connection: place_order() notes a hash of the caller's IP address
+-- (never the address itself) for each order and forgets it after an hour. Nobody can
+-- read this table through the API, admins included.
+create table if not exists public.order_throttle (
+  client_key text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists order_throttle_recent on public.order_throttle (client_key, created_at desc);
+alter table public.order_throttle enable row level security;
+revoke all on public.order_throttle from anon, authenticated;
+
 create or replace function public.place_order(payload jsonb) returns jsonb
-language plpgsql security definer set search_path = public
+language plpgsql security definer set search_path = public, pg_temp
 as $$
 declare
   c jsonb := coalesce(payload -> 'customer', '{}'::jsonb);
@@ -41,6 +58,11 @@ declare
   p public.products%rowtype;
   cw public.colourways%rowtype;
   v_id bigint;
+  -- Set by Supabase's API for every request; empty when the function is run from the SQL editor.
+  v_headers jsonb := coalesce(nullif(current_setting('request.headers', true), ''), '{}')::jsonb;
+  v_ip text := nullif(btrim(coalesce(v_headers ->> 'cf-connecting-ip', v_headers ->> 'x-real-ip',
+                                     split_part(v_headers ->> 'x-forwarded-for', ',', 1))), '');
+  v_key text := case when v_ip is not null then md5('nooma-order:' || v_ip) end;
 begin
   v_name := regexp_replace(v_name, '\s+', ' ', 'g');
   v_area := regexp_replace(v_area, '\s+', ' ', 'g');
@@ -70,6 +92,14 @@ begin
   if (select count(*) from public.orders o
       where o.customer_phone = v_phone and o.created_at > now() - interval '10 minutes') >= 5 then
     raise exception 'too_many_orders' using errcode = '22023';
+  end if;
+  -- …and at most 10 from one connection, so changing the phone number doesn't get round it.
+  if v_key is not null then
+    delete from public.order_throttle where created_at < now() - interval '1 hour';
+    if (select count(*) from public.order_throttle t
+        where t.client_key = v_key and t.created_at > now() - interval '10 minutes') >= 10 then
+      raise exception 'too_many_orders' using errcode = '22023';
+    end if;
   end if;
 
   for v_line in select value from jsonb_array_elements(payload -> 'lines') loop
@@ -102,6 +132,10 @@ begin
                              customer_address, gift_note, items, subtotal, sample, delivery_zone, delivery_fee)
   values (v_locale, v_name, v_phone, v_email, v_area, v_address, v_gift, v_items, v_subtotal, v_sample, v_zone, v_fee)
   returning id into v_id;
+  -- Only orders that went through count (a failed one rolls this back too).
+  if v_key is not null then
+    insert into public.order_throttle (client_key) values (v_key);
+  end if;
   return jsonb_build_object('id', v_id, 'subtotal', v_subtotal);
 end
 $$;
