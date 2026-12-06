@@ -76,6 +76,8 @@ interface Spec {
   giftNote?: string;
   /** Runs once a saved order is handed to WhatsApp. */
   onSent?: () => void;
+  /** "Pay by card" from the bag: save the order, then go straight to Thawani. */
+  card?: boolean;
 }
 
 function present(spec: Spec, opener: HTMLElement | null) {
@@ -98,16 +100,29 @@ function present(spec: Spec, opener: HTMLElement | null) {
   const payBtn = d.querySelector<HTMLButtonElement>('[data-order-pay]')!;
   const payLabel = payBtn.querySelector('.btn__label')!;
   const payNote = d.querySelector<HTMLElement>('[data-order-pay-note]')!;
+  const title = d.querySelector<HTMLElement>('#order-title')!;
+  const previewLabel = d.querySelector<HTMLElement>('.order-dialog__label')!;
+  const after = d.querySelector<HTMLElement>('.order-dialog__after')!;
+  const abroad = zones.find((z) => z.value === 'abroad')!.closest('label')!;
   copyLabel.textContent = s('order.copy');
 
   // Save first when the database is connected; WhatsApp comes after.
   const saving = !!config.backend && withDetails && !!spec.lines?.length;
   let orderId: number | undefined;
   let payToken: string | undefined;
-  payBtn.hidden = true;
-  payNote.hidden = true;
-  payLabel.textContent = s('order.pay');
-  confirmBtn.hidden = !saving;
+  // Card mode: inside Oman only (abroad, the delivery fee is agreed on WhatsApp first),
+  // no WhatsApp message to preview, and one button that saves and opens Thawani.
+  const cardMode = saving && !!spec.card && config.cardPayments;
+  title.textContent = s(cardMode ? 'order.titleCard' : 'order.title');
+  payBtn.hidden = !cardMode;
+  payNote.hidden = !cardMode;
+  payBtn.removeAttribute('aria-busy');
+  payLabel.textContent = s(cardMode ? 'order.payGo' : 'order.pay');
+  previewLabel.hidden = cardMode;
+  box.hidden = cardMode;
+  after.hidden = cardMode;
+  abroad.hidden = cardMode;
+  confirmBtn.hidden = !saving || cardMode;
   open.hidden = saving;
   copyBtn.hidden = saving;
   placed.hidden = true;
@@ -120,7 +135,7 @@ function present(spec: Spec, opener: HTMLElement | null) {
     input(k).value = saved[k];
     input(k).removeAttribute('aria-invalid');
   });
-  zones.forEach((z) => (z.checked = z.value === saved.zone));
+  zones.forEach((z) => (z.checked = z.value === (cardMode ? 'oman' : saved.zone)));
   zoneGroup.removeAttribute('aria-invalid');
   fields.querySelectorAll<HTMLElement>('[data-err]').forEach((e) => (e.textContent = ''));
 
@@ -168,29 +183,31 @@ function present(spec: Spec, opener: HTMLElement | null) {
     refresh();
   };
 
-  if (saving) text.textContent = s('order.textConfirm');
+  if (cardMode) text.textContent = s('order.textCard');
+  else if (saving) text.textContent = s('order.textConfirm');
   else if (config.whatsappNumber) text.textContent = s(withDetails ? 'order.textDetails' : 'order.text');
   else text.textContent = s(withDetails ? 'order.textDetails' : 'order.textCopy');
 
-  confirmBtn.onclick = async () => {
-    if (!valid() || confirmBtn.getAttribute('aria-busy') === 'true') return;
-    confirmBtn.setAttribute('aria-busy', 'true');
-    confirmLabel.textContent = s('order.saving');
+  /** Saves the order once; false when the database could not take it. */
+  const save = async (): Promise<boolean> => {
+    if (orderId) return true;
     try {
       const order = await placeOrder(config.backend!, orderPayload(spec.lines!, read(), config.locale, spec.giftNote), config.cardPayments);
       orderId = order.id;
       // Card payment: inside Oman only (abroad, the delivery fee is agreed on WhatsApp first).
       payToken = config.cardPayments && read().zone === 'oman' ? order.payToken : undefined;
-      placed.textContent = s(payToken ? 'order.placedPay' : 'order.placed', { n: orderId });
-      placed.classList.remove('is-error');
+      return true;
     } catch (err) {
       // Never block the customer: WhatsApp still works without a saved order.
       console.warn(err);
-      placed.textContent = s('order.saveFail');
-      placed.classList.add('is-error');
+      return false;
     }
-    confirmBtn.removeAttribute('aria-busy');
-    confirmLabel.textContent = s('order.confirm');
+  };
+
+  /** After saving: lock the details and offer WhatsApp, plus card payment when it is possible. */
+  const showPlaced = (msg: string, error: boolean) => {
+    placed.textContent = msg;
+    placed.classList.toggle('is-error', error);
     fields.disabled = true;
     placed.hidden = false;
     confirmBtn.hidden = true;
@@ -198,22 +215,40 @@ function present(spec: Spec, opener: HTMLElement | null) {
     copyBtn.hidden = false;
     payBtn.hidden = !payToken;
     payNote.hidden = !payToken;
+    payBtn.removeAttribute('aria-busy');
+    payLabel.textContent = s('order.pay');
     openLabel.textContent = s('order.sendWa');
     refresh();
+  };
+
+  confirmBtn.onclick = async () => {
+    if (!valid() || confirmBtn.getAttribute('aria-busy') === 'true') return;
+    confirmBtn.setAttribute('aria-busy', 'true');
+    confirmLabel.textContent = s('order.saving');
+    const ok = await save();
+    confirmBtn.removeAttribute('aria-busy');
+    confirmLabel.textContent = s('order.confirm');
+    showPlaced(ok ? s(payToken ? 'order.placedPay' : 'order.placed', { n: orderId! }) : s('order.saveFail'), !ok);
     (payToken ? payBtn : open).focus();
   };
 
   payBtn.onclick = async () => {
-    if (!orderId || !payToken || payBtn.getAttribute('aria-busy') === 'true') return;
+    if (payBtn.getAttribute('aria-busy') === 'true' || (!orderId && !valid())) return;
     payBtn.setAttribute('aria-busy', 'true');
+    payLabel.textContent = s(orderId ? 'order.paying' : 'order.saving');
+    if (!(await save()) || !payToken) {
+      showPlaced(orderId ? s('order.placed', { n: orderId }) : s('order.saveFail'), !orderId);
+      open.focus();
+      return;
+    }
     payLabel.textContent = s('order.paying');
     try {
       // Thawani's own page takes the card; the bag is emptied once the payment is confirmed.
-      window.location.href = await startCardPayment(config.backend!, orderId, payToken);
+      window.location.href = await startCardPayment(config.backend!, orderId!, payToken);
     } catch (err) {
       console.warn(err);
-      payBtn.removeAttribute('aria-busy');
-      payLabel.textContent = s('order.pay');
+      showPlaced(s('order.payRetry', { n: orderId! }), true);
+      payBtn.focus();
       toast(s('order.payFail'), undefined, 'info');
     }
   };
@@ -283,7 +318,7 @@ function strings() {
   };
 }
 
-export function startCheckout(lines: ResolvedLine[], opener: HTMLElement | null) {
+export function startCheckout(lines: ResolvedLine[], opener: HTMLElement | null, card = false) {
   if (!lines.length) return;
   const sample = config.sample && lines.some((l) => l.product.sample);
   const giftNote = cart.giftNote;
@@ -295,6 +330,7 @@ export function startCheckout(lines: ResolvedLine[], opener: HTMLElement | null)
       giftNote,
       // The saved order is on its way to WhatsApp: start the next visit with an empty bag.
       onSent: () => cart.clear(),
+      card,
     },
     opener,
   );

@@ -149,7 +149,7 @@ export function initCartUi() {
       return;
     }
     const checkout = t.closest('[data-checkout]');
-    if (checkout) startCheckout(resolved(), checkout as HTMLElement);
+    if (checkout) startCheckout(resolved(), checkout as HTMLElement, (checkout as HTMLElement).dataset.checkout === 'card');
   });
 
   document.addEventListener('change', (e) => {

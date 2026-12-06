@@ -15,6 +15,7 @@ const { locale, variant } = Astro.props;
 const t = useT(locale);
 const id = `gift-${variant}`;
 const EmptyHeading = variant === 'page' ? 'h2' : 'h3';
+const cardPay = !!site.backend && site.payments.card;
 ---
 <div class:list={['cart', `cart--${variant}`]} data-cart-root data-variant={variant}>
   <div class="cart__empty" data-cart-empty hidden>
@@ -42,10 +43,15 @@ const EmptyHeading = variant === 'page' ? 'h2' : 'h3';
       <div><dt>{t('cart.shipping')}</dt><dd class="muted">{t('cart.shippingRates', { x: formatPrice(site.commerce.delivery.omanFee, locale) })}</dd></div>
       <div class="cart__total"><dt>{t('cart.total')}</dt><dd data-cart-total>—</dd></div>
     </dl>
+    {cardPay && (
+      <button class="btn btn--block" type="button" data-checkout="card">
+        <Icon name="card" /> <span class="btn__label">{t('cart.payCard')}</span>
+      </button>
+    )}
     <button class="btn btn--wa btn--block" type="button" data-checkout>
       <Icon name="whatsapp" /> <span class="btn__label">{t('cart.checkout')}</span>
     </button>
-    <p class="cart__note"><Icon name="info" /> {t('cart.note')}</p>
+    <p class="cart__note"><Icon name={cardPay ? 'lock' : 'info'} /> {t(cardPay ? 'cart.notePay' : 'cart.note')}</p>
     {variant === 'drawer' && (
       <a class="link-arrow cart__page-link" href={href(locale, routes.cart)}>{t('cart.viewBag')} <Icon name="arrow" /></a>
     )}
