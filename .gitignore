@@ -7,3 +7,6 @@ desktop.ini
 .env
 .env.*
 !.env.example
+
+# Supabase CLI link state (project ref, versions) — local only
+supabase/.temp/

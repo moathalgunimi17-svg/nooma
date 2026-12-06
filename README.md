@@ -140,7 +140,7 @@ way for orders abroad, whose delivery fee is agreed first). Card details never t
   for the session itself before marking anything paid.
 - `site.payments.card` in `src/config/site.ts` switches the "Pay by card" button on.
 
-Setup (Supabase CLI with telemetry off: `$env:SUPA_TELEMETRY='off'` in PowerShell):
+Setup (Supabase CLI with telemetry off: `$env:SUPABASE_TELEMETRY_DISABLED='1'; $env:DO_NOT_TRACK='1'` in PowerShell, and run `npx.cmd` if PowerShell blocks `npx`):
 
 1. SQL Editor → run `supabase/payments.sql` (safe to run again).
 2. `npx supabase login`, `npx supabase link --project-ref <ref>`, then
