@@ -33,7 +33,25 @@ export interface Order {
   /** Older orders (before the delivery choice) have neither. */
   delivery_zone?: Zone | null;
   delivery_fee?: number | string | null;
+  /** Card payment with Thawani (supabase/payments.sql). Absent before that ran. */
+  payment_status?: Payment;
+  paid_amount?: number | string | null;
+  paid_at?: string | null;
+  payment_invoice?: string | null;
 }
+
+/** Only set by the payment functions; the admin shows them and never edits them. */
+export const PAYMENTS = {
+  none: 'لم يُدفع (واتساب)',
+  pending: 'بانتظار الدفع بالبطاقة',
+  paid: 'مدفوع بالبطاقة',
+  failed: 'فشل الدفع',
+  cancelled: 'أُلغي الدفع',
+} as const;
+type Payment = keyof typeof PAYMENTS;
+
+/** Lines + delivery: what a card payment should have charged. */
+const orderTotal = (o: Order) => Number(o.subtotal) + Number(o.delivery_fee ?? 0);
 
 export const ZONES = { oman: 'داخل عُمان', abroad: 'خارج عُمان' } as const;
 type Zone = keyof typeof ZONES;
@@ -98,6 +116,7 @@ function card(o: Order) {
         h('strong', { class: 'admin-order__id', dir: 'ltr' }, `#${o.id}`),
         h('span', { class: `admin-pill admin-pill--${o.status}` }, STATUSES[o.status]),
         o.sample ? h('span', { class: 'admin-pill admin-pill--sample' }, 'تجريبي') : null,
+        o.payment_status === 'paid' ? h('span', { class: 'admin-pill admin-pill--paid' }, 'مدفوع') : null,
         h('span', { class: 'admin-order__when muted' }, when(o.created_at)),
       ),
       h('span', { class: 'admin-order__who' }, o.customer_name,
@@ -138,6 +157,18 @@ async function update(id: number, patch: Partial<Order>, okMsg: string) {
   toast(okMsg);
 }
 
+function paymentLine(o: Order): string {
+  const label = PAYMENTS[o.payment_status ?? 'none'];
+  if (o.payment_status !== 'paid') return label;
+  const paid = Number(o.paid_amount ?? 0);
+  const parts = [label, money(paid)];
+  if (o.paid_at) parts.push(when(o.paid_at));
+  if (o.payment_invoice) parts.push(`فاتورة ثواني ${o.payment_invoice}`);
+  // Should never happen (the amount is totalled from this order), but never hide it.
+  if (Math.abs(paid - orderTotal(o)) > 0.0005) parts.push(`⚠ يختلف عن إجمالي الطلب ${money(orderTotal(o))}`);
+  return parts.join(' · ');
+}
+
 function openOrder(id: number) {
   const o = orders.find((x) => x.id === id);
   if (!o) return;
@@ -174,6 +205,8 @@ function openOrder(id: number) {
       o.delivery_zone ? h('dd', {}, o.delivery_zone === 'oman'
         ? `${ZONES.oman} · ${money(savedFee || 0)}`
         : `${ZONES.abroad} · الرسوم يُتفق عليها عبر الواتساب`) : null,
+      o.payment_status ? h('dt', {}, 'الدفع') : null,
+      o.payment_status ? h('dd', {}, paymentLine(o)) : null,
     ),
     h('div', { class: 'admin-actions' },
       wa ? h('a', { class: 'btn btn--wa btn--sm', href: wa.href, target: '_blank', rel: 'noopener' }, wa.label) : null,
@@ -269,6 +302,18 @@ export function initOrders() {
       render();
       chime();
       toast(`طلب جديد #${o.id} من ${o.customer_name}`);
+    })
+    // A card payment confirmed while the admin is open.
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, (payload) => {
+      const o = payload.new as Order;
+      const before = orders.find((x) => x.id === o.id);
+      if (!before) return;
+      orders = orders.map((x) => (x.id === o.id ? o : x));
+      render();
+      if (o.payment_status === 'paid' && before.payment_status !== 'paid') {
+        chime();
+        toast(`تم دفع الطلب #${o.id} بالبطاقة`);
+      }
     })
     .subscribe((state) => {
       $('[data-live-note]').textContent = state === 'SUBSCRIBED'

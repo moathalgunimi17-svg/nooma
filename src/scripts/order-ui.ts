@@ -7,12 +7,14 @@
  * With Nooma's admin database connected (site.backend), "Confirm order" saves
  * the order through place_order() and its number goes into the WhatsApp text;
  * without it, the details travel in the WhatsApp message only.
+ * With card payments on (site.payments.card), a saved order inside Oman can
+ * also be paid right away on Thawani's payment page.
  */
 import {
   buildOrderMessage, validEmail, validPhone, whatsappOrderUrl, type CartLine, type CustomerDetails, type DeliveryZone,
   type ResolvedLine,
 } from '~/lib/order';
-import { orderPayload, placeOrder } from '~/lib/orders-api';
+import { orderPayload, placeOrder, startCardPayment } from '~/lib/orders-api';
 import { config, s } from './env';
 import { cart } from './store';
 import { openDialog, toast } from './ui';
@@ -93,11 +95,18 @@ function present(spec: Spec, opener: HTMLElement | null) {
   const confirmLabel = confirmBtn.querySelector('.btn__label')!;
   const openLabel = open.querySelector('.btn__label')!;
   const placed = d.querySelector<HTMLElement>('[data-order-placed]')!;
+  const payBtn = d.querySelector<HTMLButtonElement>('[data-order-pay]')!;
+  const payLabel = payBtn.querySelector('.btn__label')!;
+  const payNote = d.querySelector<HTMLElement>('[data-order-pay-note]')!;
   copyLabel.textContent = s('order.copy');
 
   // Save first when the database is connected; WhatsApp comes after.
   const saving = !!config.backend && withDetails && !!spec.lines?.length;
   let orderId: number | undefined;
+  let payToken: string | undefined;
+  payBtn.hidden = true;
+  payNote.hidden = true;
+  payLabel.textContent = s('order.pay');
   confirmBtn.hidden = !saving;
   open.hidden = saving;
   copyBtn.hidden = saving;
@@ -168,8 +177,11 @@ function present(spec: Spec, opener: HTMLElement | null) {
     confirmBtn.setAttribute('aria-busy', 'true');
     confirmLabel.textContent = s('order.saving');
     try {
-      orderId = await placeOrder(config.backend!, orderPayload(spec.lines!, read(), config.locale, spec.giftNote));
-      placed.textContent = s('order.placed', { n: orderId });
+      const order = await placeOrder(config.backend!, orderPayload(spec.lines!, read(), config.locale, spec.giftNote), config.cardPayments);
+      orderId = order.id;
+      // Card payment: inside Oman only (abroad, the delivery fee is agreed on WhatsApp first).
+      payToken = config.cardPayments && read().zone === 'oman' ? order.payToken : undefined;
+      placed.textContent = s(payToken ? 'order.placedPay' : 'order.placed', { n: orderId });
       placed.classList.remove('is-error');
     } catch (err) {
       // Never block the customer: WhatsApp still works without a saved order.
@@ -184,9 +196,26 @@ function present(spec: Spec, opener: HTMLElement | null) {
     confirmBtn.hidden = true;
     open.hidden = false;
     copyBtn.hidden = false;
+    payBtn.hidden = !payToken;
+    payNote.hidden = !payToken;
     openLabel.textContent = s('order.sendWa');
     refresh();
-    open.focus();
+    (payToken ? payBtn : open).focus();
+  };
+
+  payBtn.onclick = async () => {
+    if (!orderId || !payToken || payBtn.getAttribute('aria-busy') === 'true') return;
+    payBtn.setAttribute('aria-busy', 'true');
+    payLabel.textContent = s('order.paying');
+    try {
+      // Thawani's own page takes the card; the bag is emptied once the payment is confirmed.
+      window.location.href = await startCardPayment(config.backend!, orderId, payToken);
+    } catch (err) {
+      console.warn(err);
+      payBtn.removeAttribute('aria-busy');
+      payLabel.textContent = s('order.pay');
+      toast(s('order.payFail'), undefined, 'info');
+    }
   };
 
   // On phones, open wa.me in the same tab: it hands straight over to the WhatsApp app,

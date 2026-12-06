@@ -127,7 +127,34 @@ phone-friendly and never indexed. It needs a free [Supabase](https://supabase.co
      `npx supabase secrets set GH_TOKEN=<token> GH_REPO=moathalgunimi17-svg/nooma`,
      `npx supabase functions deploy publish --use-api`.
 
-**Tests**: `tests/catalog.test.ts` covers the database → catalogue mapping. The SQL (security rules, order checks,
+**Card payments (Thawani)**
+
+Orders inside Oman can be paid by card on Thawani's own payment page; WhatsApp stays as it is (and is the only
+way for orders abroad, whose delivery fee is agreed first). Card details never touch this site.
+
+- `supabase/payments.sql` — payment columns on `orders`, a guard so only the payment functions can change them,
+  and `place_order_for_payment()` (same as `place_order()` plus a random pay token for the customer).
+- `supabase/functions/pay` — opens a Thawani checkout for a saved order (amount totalled from the database) and
+  reports its status to `/payment/`, the page Thawani returns the customer to.
+- `supabase/functions/thawani-webhook` — Thawani's notification; it verifies the signature and then asks Thawani
+  for the session itself before marking anything paid.
+- `site.payments.card` in `src/config/site.ts` switches the "Pay by card" button on.
+
+Setup (Supabase CLI with telemetry off: `$env:SUPA_TELEMETRY='off'` in PowerShell):
+
+1. SQL Editor → run `supabase/payments.sql` (safe to run again).
+2. `npx supabase login`, `npx supabase link --project-ref <ref>`, then
+   `npx supabase secrets set THAWANI_BASE=https://uatcheckout.thawani.om THAWANI_SECRET_KEY=<key> THAWANI_PUBLISHABLE_KEY=<key> SITE_URL=https://nooma-epw.pages.dev`
+   (testing uses the UAT keys published in Thawani's docs; test card 4242 4242 4242 4242, OTP 1234).
+3. `npx supabase functions deploy pay --use-api` and
+   `npx supabase functions deploy thawani-webhook --use-api --no-verify-jwt`.
+4. Set `payments.card: true`, push.
+5. Going live: Thawani's merchant portal → generate the live keys and set the Webhook URL
+   `https://<ref>.supabase.co/functions/v1/thawani-webhook` with a webhook secret; then
+   `npx supabase secrets set THAWANI_BASE=https://checkout.thawani.om THAWANI_SECRET_KEY=… THAWANI_PUBLISHABLE_KEY=… THAWANI_WEBHOOK_SECRET=…`
+   (and `SITE_URL=https://nooma.om` once the domain is attached). Live keys go only into Supabase secrets — never into this repo.
+
+**Tests**: `tests/thawani.test.ts` covers amounts, who can pay and webhook signatures. `tests/catalog.test.ts` covers the database → catalogue mapping. The SQL (security rules, order checks,
 flood guard) was tested on PGlite with stand-ins for Supabase's `auth` and `storage` schemas.
 
 ## Where things live

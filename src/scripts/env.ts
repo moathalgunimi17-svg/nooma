@@ -6,6 +6,10 @@ export interface ClientConfig {
   whatsappLink: string;
   whatsappNumber: string | null;
   backend: { supabaseUrl: string; supabaseAnonKey: string } | null;
+  /** Card payment with Thawani is offered for orders inside Oman. */
+  cardPayments: boolean;
+  /** The page Thawani returns the customer to. */
+  paymentUrl: string;
   maxQty: number;
   /** Delivery fee inside Oman (OMR). */
   omanFee: number;
@@ -30,6 +34,8 @@ export const config = readJson<ClientConfig>('nooma-config', {
   whatsappLink: '',
   whatsappNumber: null,
   backend: null,
+  cardPayments: false,
+  paymentUrl: '/payment/',
   maxQty: 10,
   omanFee: 2,
   sample: true,

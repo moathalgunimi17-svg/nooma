@@ -149,6 +149,7 @@
 .admin-pill--delivered { background: oklch(94% 0.04 160); color: var(--color-success); }
 .admin-pill--cancelled { background: var(--color-paper-2); color: var(--color-ink-muted); }
 .admin-pill--sample { background: var(--color-pending-bg); color: oklch(40% 0.08 70); }
+.admin-pill--paid { background: oklch(92% 0.06 150); color: oklch(36% 0.09 150); }
 
 /* ── Publish box ── */
 .admin-publish {

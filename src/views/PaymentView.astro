@@ -1,0 +1,62 @@
+---
+/**
+ * Where Thawani sends the customer back after paying (or cancelling).
+ * The page never trusts the address it was opened with: it asks the `pay`
+ * function, which checks the session with Thawani, and shows what that says.
+ */
+import Base from '~/layouts/Base.astro';
+import '~/styles/content.css';
+import Icon from '~/components/Icon.astro';
+import { site, type Locale } from '~/config/site';
+import { useT } from '~/i18n/ui';
+import { href, routes } from '~/i18n/routes';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = useT(locale);
+const states = [
+  { key: 'checking', icon: 'moon', title: t('pay.checkingTitle'), text: t('pay.checking') },
+  { key: 'paid', icon: 'check', title: t('pay.paidTitle'), text: t('pay.paid') },
+  { key: 'pending', icon: 'info', title: t('pay.pendingTitle'), text: t('pay.pending') },
+  { key: 'cancelled', icon: 'alert', title: t('pay.cancelledTitle'), text: t('pay.cancelled') },
+  { key: 'error', icon: 'alert', title: t('pay.errorTitle'), text: t('pay.error') },
+] as const;
+---
+<Base locale={locale} path={routes.payment} title={`${t('pay.title')} | ${t('meta.siteName')}`} description={t('pay.title')} noindex>
+  <div class="container page">
+    <section class="page__card pay-result" data-pay-result aria-live="polite">
+      {states.map((st) => (
+        <div class={`pay-state pay-state--${st.key}`} data-pay-state={st.key} hidden={st.key !== 'checking'}>
+          <span class="pay-state__icon"><Icon name={st.icon} /></span>
+          <h1>{st.title}</h1>
+          <p data-pay-text={st.text}>{st.text.replace(' #{n}', '').replace('#{n}', '')}</p>
+        </div>
+      ))}
+      <div class="pay-result__actions">
+        <button class="btn" type="button" data-pay-retry hidden><Icon name="card" /> <span class="btn__label">{t('pay.retry')}</span></button>
+        <a class="btn btn--wa" href={site.contact.whatsappLink} target="_blank" rel="noopener" data-pay-wa hidden><Icon name="whatsapp" /> {t('contact.wa')}</a>
+        <a class="btn btn--ghost" href={href(locale, routes.shop)}>{t('pay.home')}</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '~/scripts/payment';
+</script>
+
+<style>
+  .pay-result { max-width: 34rem; margin-inline: auto; text-align: center; display: grid; gap: var(--space-sm); }
+  .pay-state { display: grid; gap: var(--space-xs); justify-items: center; }
+  .pay-state h1 { margin: 0; font-size: var(--text-xl); }
+  .pay-state p { margin: 0; color: var(--color-ink-muted); }
+  .pay-state__icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--color-lavender-2); }
+  .pay-state__icon :global(svg) { width: 1.75rem; height: 1.75rem; }
+  .pay-state--paid .pay-state__icon { background: oklch(92% 0.06 150); }
+  .pay-state--cancelled .pay-state__icon,
+  .pay-state--error .pay-state__icon { background: var(--color-pending-bg); }
+  .pay-state--checking .pay-state__icon :global(svg) { animation: pay-pulse 1.4s ease-in-out infinite; }
+  @keyframes pay-pulse { 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .pay-state--checking .pay-state__icon :global(svg) { animation: none; } }
+  .pay-result__actions { display: flex; flex-wrap: wrap; gap: var(--space-2xs); justify-content: center; }
+  [data-pay-retry][aria-busy='true'] { opacity: 0.7; cursor: progress; }
+</style>

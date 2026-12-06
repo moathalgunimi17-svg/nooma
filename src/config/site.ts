@@ -76,6 +76,13 @@ export const site = {
   } as null | { supabaseUrl: string; supabaseAnonKey: string },
 
   /**
+   * Card payments with Thawani (orders inside Oman). Turn on only after
+   * supabase/payments.sql has run and the `pay` function is deployed with its
+   * secrets — see README "Card payments". Off → orders go to WhatsApp as before.
+   */
+  payments: { card: false },
+
+  /**
    * Where the shop's products come from:
    *  - 'file'  → src/data/products.ts (current). The admin keeps orders only.
    *  - 'admin' → the admin's Products tab (read from the database at build time).

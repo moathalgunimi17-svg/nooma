@@ -32,6 +32,7 @@ export const routes = {
   collection: (slug: string) => `collections/${slug}/`,
   product: (slug: string) => `products/${slug}/`,
   cart: 'cart/',
+  payment: 'payment/',
   sizeGuide: 'size-guide/',
   about: 'about/',
   contact: 'contact/',
