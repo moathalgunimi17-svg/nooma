@@ -52,7 +52,8 @@ const isNamedFor = (file: string, code: string) => {
 const codePhotos = (code: string): Pic[] =>
   Object.keys(photoFiles)
     .filter((k) => isNamedFor(k, code))
-    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+    // Compare names without the extension: "PJ014.png" first, then "PJ014-2.png" (with it, "-2" sorts before ".png").
+    .sort((a, b) => a.replace(/\.[^./]+$/, '').localeCompare(b.replace(/\.[^./]+$/, ''), 'en', { numeric: true }))
     .map((k) => photoFiles[k]!.default);
 
 /** "PJ012@girls.png" → the photo a product shows in that collection (the girl alone in the girls' one). */
