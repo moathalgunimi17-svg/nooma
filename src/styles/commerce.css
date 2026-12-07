@@ -17,6 +17,9 @@
   position: relative;
   display: grid;
   place-items: end center;
+  /* one fixed frame: a tall photo shrinks to fit instead of stretching the card */
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
   aspect-ratio: 4 / 5;
   padding: 2.6rem 1rem 0.75rem;
   background: var(--tint);
@@ -63,6 +66,8 @@
 .pcard__img {
   width: 82%;
   height: 100%;
+  min-height: 0;
+  max-height: 100%;
   object-fit: contain;
   object-position: bottom;
   transition: transform var(--dur-slow) var(--ease-soft-spring);
