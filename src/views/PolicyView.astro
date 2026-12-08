@@ -22,7 +22,16 @@ const others = (['shipping', 'returns', 'privacy'] as const).filter((k) => k !==
     <div class="policy">
       <article class="prose">
         <h1>{title}</h1>
-        <ul>{p.known.map((k) => <li>{k[locale]}</li>)}</ul>
+        {p.intro && <p>{p.intro[locale]}</p>}
+        {p.sections?.map((sec) => (
+          <section>
+            <h2>{sec.title[locale]}</h2>
+            {sec.text && <p>{sec.text[locale]}</p>}
+            {sec.items && <ul>{sec.items.map((k) => <li>{k[locale]}</li>)}</ul>}
+          </section>
+        ))}
+        {p.known.length > 0 && <ul>{p.known.map((k) => <li>{k[locale]}</li>)}</ul>}
+        {p.outro && <div class="policy__outro">{p.outro.map((k) => <p>{k[locale]}</p>)}</div>}
       </article>
       <aside class="page__card policy__aside">
         <h2>{t('nav.help')}</h2>
