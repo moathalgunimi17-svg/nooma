@@ -6,7 +6,7 @@
 #   - Cloudflare Pages, once the repository has the secrets CLOUDFLARE_API_TOKEN
 #     (permission "Cloudflare Pages: Edit") and CLOUDFLARE_ACCOUNT_ID.
 #     Optional repository variables: CF_PAGES_PROJECT (default "nooma") and
-#     SITE_URL (the site's public address; defaults to https://nooma-epw.pages.dev, set it to https://nooma.om once the domain is attached).
+#     SITE_URL (the site's public address; defaults to https://nooma.om, Nooma's own domain since 2026-12-08).
 #   - Otherwise the old GitHub Pages preview (gh-pages branch, under /nooma/).
 name: Publish site
 
@@ -40,7 +40,7 @@ jobs:
       - name: Choose the target
         run: |
           if [ "$HAS_CLOUDFLARE" = "true" ]; then
-            echo "SITE_URL=${{ vars.SITE_URL || 'https://nooma-epw.pages.dev' }}" >> "$GITHUB_ENV"
+            echo "SITE_URL=${{ vars.SITE_URL || 'https://nooma.om' }}" >> "$GITHUB_ENV"
             echo "BASE_PATH=/" >> "$GITHUB_ENV"
             echo "Publishing to Cloudflare Pages"
           else
