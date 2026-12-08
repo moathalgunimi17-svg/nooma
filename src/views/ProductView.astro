@@ -135,6 +135,10 @@ const isSoldOut = (id: string) => (p.stock ? !((p.stock[id] ?? 0) > 0) : false);
             })}
           </div>
         )}
+        <p class="pdp__ig-note">
+          <Icon name="instagram" />
+          <span>{t('product.igNote')} <a href={site.contact.instagramUrl} target="_blank" rel="noopener">{t('product.igCta')} <bdi dir="ltr">@{site.contact.instagramHandle}</bdi></a></span>
+        </p>
       </div>
 
       <div class="pdp__info">
