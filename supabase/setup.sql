@@ -28,7 +28,7 @@ revoke all on function public.is_admin() from public;
 grant execute on function public.is_admin() to anon, authenticated;
 
 create or replace function public.touch_updated_at() returns trigger
-language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
+language plpgsql set search_path = '' as $$ begin new.updated_at = now(); return new; end $$;
 
 -- ── Products ──────────────────────────────────────────────────────────────
 -- category_id and size_ids use the ids in src/data/taxonomy.ts.

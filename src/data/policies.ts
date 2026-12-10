@@ -105,7 +105,7 @@ export const policies: Record<PolicyDoc['key'], PolicyDoc> = {
     known: [
       { ar: 'لا يحتاج الموقع إلى حساب أو تسجيل دخول.', en: 'The website needs no account or sign-in.' },
       { ar: 'محتويات الحقيبة تُحفظ في متصفحك على جهازك فقط (التخزين المحلي) إلى أن ترسلي طلبك.', en: 'Your bag is stored only in your browser on your device (local storage) until you send your order.' },
-      { ar: 'لا يستخدم الموقع أدوات تحليل أو تتبّع أو إعلانات.', en: 'The website uses no analytics, tracking or advertising tools.' },
+      { ar: 'لا يستخدم الموقع إعلانات ولا ملفات تعريف ارتباط (كوكيز) للتتبّع. نستخدم إحصاءات Cloudflare Web Analytics لمعرفة عدد الزيارات والصفحات الأكثر زيارة بشكل إجمالي، وهي لا تستخدم كوكيز ولا تحدد هوية الزائرة.', en: 'The website uses no advertising and no tracking cookies. We use Cloudflare Web Analytics to see overall visit counts and the most visited pages; it uses no cookies and does not identify visitors.' },
       { ar: 'عند الضغط على الواتساب أو البريد أو إنستغرام تنتقلين إلى تلك الخدمة، وتطبق سياساتها. رسالة الطلب تحتوي على القطع التي اخترتِها وبيانات التوصيل التي تكتبينها (الاسم والهاتف والبريد والمنطقة والعنوان)، وترسلينها أنتِ من الواتساب لديك إلى نُومة.', en: 'When you tap WhatsApp, email or Instagram you move to that service and its policies apply. The order message contains the items you chose and the delivery details you type (name, phone, email, area and address), and you send it yourself from your WhatsApp to Nooma.' },
       ...orderDataNotes,
       { ar: 'نموذج التواصل لا يرسل بياناتك إلى خادم؛ بل يفتح تطبيق البريد لديك.', en: 'The contact form sends nothing to a server; it opens your own email app.' },
