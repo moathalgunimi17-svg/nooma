@@ -80,7 +80,9 @@ export const site = {
    * supabase/payments.sql has run and the `pay` function is deployed with its
    * secrets — see README "Card payments". Off → orders go to WhatsApp as before.
    */
-  payments: { card: true },
+  // Off from 2026-12-18 until Thawani approves Nooma and the LIVE keys + webhook are set
+  // (the secrets still point at the UAT test checkout).
+  payments: { card: false },
 
   /**
    * Where the shop's products come from:
