@@ -77,6 +77,9 @@ export const colourPhotos = (p: Product, c: Colourway): Pic[] => [
 /** First photo of a colourway, or null while it has none. */
 export const coverImage = (p: Product, c: Colourway): Pic | null => colourPhotos(p, c)[0] ?? null;
 
+/** A photograph (.jpg) fills its frame; the cut-out drawings (.png) stand inside it. */
+export const isPhoto = (p: Pic) => (typeof p === 'string' ? /\.jpe?g($|\?)/i.test(p) : p.format === 'jpg' || p.format === 'jpeg');
+
 /** `src` props for <Image>/getImage — remote photos are measured at build time. */
 export const picSrc = (p: Pic) => (typeof p === 'string' ? { src: p, inferSize: true as const } : { src: p });
 

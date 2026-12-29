@@ -1,6 +1,6 @@
 .pdp { padding-block: var(--space-lg) var(--space-xl); }
 .pdp__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
-.pdp__gallery { position: sticky; top: calc(var(--header-h) + 1rem); display: grid; gap: var(--space-sm); }
+.pdp__gallery { position: sticky; top: calc(var(--header-h) + 1rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
 .pdp__stage {
   position: relative;
   aspect-ratio: 4 / 4.4;
@@ -34,6 +34,11 @@
 .pdp__slide { position: absolute; inset: 0; margin: 0; display: flex; align-items: flex-end; justify-content: center; padding: 3.5rem 2rem 2.75rem; }
 .pdp__slide[hidden] { display: none; }
 .pdp__slide img { width: auto; height: auto; max-width: 80%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 16px 20px oklch(40% 0.07 275 / 0.15)); }
+/* Photographs (.jpg) are 4:5 and fill the tag; the cut-out drawings stand inside it. */
+.pdp__stage:has(.pdp__slide--photo) { aspect-ratio: 4 / 5; }
+.pdp__stage:has(.pdp__slide--photo:not([hidden])) .pdp__hole { display: none; }
+.pdp__slide--photo { padding: 0; }
+.pdp__slide--photo img { width: 100%; height: 100%; max-width: none; object-fit: cover; filter: none; }
 .pdp__ig-note {
   margin: 0;
   display: flex;
@@ -47,10 +52,13 @@
   padding: var(--space-xs) var(--space-sm);
 }
 .pdp__ig-note svg { width: 1.1rem; height: 1.1rem; flex: none; margin-top: 0.3rem; color: var(--color-ink); }
-.pdp__ig-note a { color: var(--color-ink); font-weight: 700; text-decoration-color: var(--color-blush); white-space: nowrap; }
+.pdp__ig-note a { color: var(--color-ink); font-weight: 700; text-decoration-color: var(--color-blush); }
+.pdp__ig-note > span { min-width: 0; }
+.pdp__ig-note bdi { white-space: nowrap; }
 .pdp__thumbs { display: flex; gap: var(--space-2xs); }
 .pdp__thumb {
-  width: 4.5rem;
+  flex: 0 1 4.5rem;
+  min-width: 0;
   aspect-ratio: 5 / 6;
   padding: 0.3rem;
   border-radius: var(--radius-md);
@@ -59,6 +67,8 @@
   transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 .pdp__thumb img { width: 100%; height: 100%; object-fit: contain; }
+.pdp__thumb--photo { padding: 0; overflow: clip; }
+.pdp__thumb--photo img { object-fit: cover; }
 .pdp__thumb[aria-pressed='true'] { border-color: var(--color-indigo); }
 .pdp__thumb:hover { transform: translateY(-2px); }
 
@@ -81,7 +91,7 @@
   padding: var(--space-xs) var(--space-sm);
 }
 .pdp__sample-note svg { width: 1.1rem; height: 1.1rem; flex: none; margin-top: 0.25rem; }
-.pdp__form { margin-top: var(--space-lg); display: grid; gap: var(--space-2xs); }
+.pdp__form { margin-top: var(--space-lg); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
 .pdp__guide-link {
   display: inline-flex;
   align-items: center;
@@ -155,6 +165,8 @@
 @media (max-width: 900px) {
   .pdp__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
   .pdp__gallery { position: static; }
-  .pdp__stage { aspect-ratio: 1 / 1; }
+  .pdp__stage:not(:has(.pdp__slide--photo)) { aspect-ratio: 1 / 1; }
   .pdp__title { font-size: var(--text-2xl); }
+  .pdp__buy { flex-wrap: wrap; }
+  .pdp__add { padding-inline: 0.9rem; }
 }

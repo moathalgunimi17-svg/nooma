@@ -11,7 +11,7 @@ import { site, type Locale } from '~/config/site';
 import { useT } from '~/i18n/ui';
 import { href, routes } from '~/i18n/routes';
 import { products } from '~/data/catalog';
-import { categoriesOf, colourPhotos, getCategory, getProduct, picSrc, sizeById } from '~/lib/art';
+import { categoriesOf, colourPhotos, isPhoto, getCategory, getProduct, picSrc, sizeById } from '~/lib/art';
 import { formatPrice } from '~/lib/format';
 import { priceRange } from '~/lib/order';
 import ogCard from '~/assets/brand/og-card.png';
@@ -35,6 +35,7 @@ const thumbs = await Promise.all(
     colour: m.colour.id,
     photo: `${m.colour.id}:${n}`,
     n,
+    full: isPhoto(img),
     src: (await getImage({ ...picSrc(img), width: 160, format: 'webp' })).src,
   }))),
 );
@@ -103,7 +104,7 @@ const isSoldOut = (id: string) => (p.stock ? !((p.stock[id] ?? 0) > 0) : false);
           {media.map((m, i) =>
             m.images.length ? (
               m.images.map((img, n) => (
-                <figure class="pdp__slide" data-colour-slide={m.colour.id} data-photo={`${m.colour.id}:${n}`} hidden={i !== 0 || n !== 0}>
+                <figure class:list={['pdp__slide', isPhoto(img) && 'pdp__slide--photo']} data-colour-slide={m.colour.id} data-photo={`${m.colour.id}:${n}`} hidden={i !== 0 || n !== 0}>
                   <Image
                     {...picSrc(img)}
                     alt={m.alt}
@@ -127,7 +128,7 @@ const isSoldOut = (id: string) => (p.stock ? !((p.stock[id] ?? 0) > 0) : false);
               const c = p.colourways.find((x) => x.id === th.colour)!;
               const label = [c.name[locale], manyPerColour ? t('product.photoN').replace('{n}', String(th.n + 1)) : ''].filter(Boolean).join(' — ');
               return (
-                <button type="button" class="pdp__thumb" data-thumb={th.photo} data-colour={th.colour} aria-pressed={i === 0 ? 'true' : 'false'} style={`--sw: ${c.swatch}`}>
+                <button type="button" class:list={['pdp__thumb', th.full && 'pdp__thumb--photo']} data-thumb={th.photo} data-colour={th.colour} aria-pressed={i === 0 ? 'true' : 'false'} style={`--sw: ${c.swatch}`}>
                   <img src={th.src} alt="" width="80" height="96" decoding="async" />
                   <span class="visually-hidden">{label}</span>
                 </button>

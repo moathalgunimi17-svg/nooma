@@ -366,7 +366,7 @@ dialog::backdrop { background: var(--color-scrim); }
   letter-spacing: 0;
 }
 :root[lang='en'] .footer__cols h2 { text-transform: uppercase; letter-spacing: 0.08em; }
-.footer__cols ul { display: grid; gap: 0.15rem; }
+.footer__cols ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
 .footer__cols a {
   display: inline-flex;
   align-items: center;
@@ -406,6 +406,7 @@ dialog::backdrop { background: var(--color-scrim); }
 }
 @media (max-width: 420px) {
   .footer__cols { gap: var(--space-md); }
+  .footer__cols a { white-space: normal; }
   .footer__cat { width: 96px; top: -74px; }
 }
 
