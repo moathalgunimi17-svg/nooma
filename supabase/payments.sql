@@ -57,5 +57,8 @@ begin
     (select o.pay_token from public.orders o where o.id = (r ->> 'id')::bigint));
 end
 $$;
-revoke all on function public.place_order_for_payment(jsonb) from public;
-grant execute on function public.place_order_for_payment(jsonb) to anon, authenticated;
+-- Closed by default since 2026-12-29: while Thawani is in UAT (test) mode, anyone could call this
+-- directly and mark an order paid with a test card, even with the card button hidden.
+-- Open it only once the LIVE keys are set (tools/set-thawani-live.ps1), by running:
+--   grant execute on function public.place_order_for_payment(jsonb) to anon, authenticated;
+revoke all on function public.place_order_for_payment(jsonb) from public, anon, authenticated;

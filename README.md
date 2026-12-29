@@ -155,7 +155,9 @@ Setup (Supabase CLI with telemetry off: `$env:SUPABASE_TELEMETRY_DISABLED='1'; $
    (and `SITE_URL=https://nooma.om` once the domain is attached). Live keys go only into Supabase secrets — never into this repo.
    Easiest: `powershell -ExecutionPolicy Bypass -File tools\set-thawani-live.ps1` asks for the three keys with hidden typing,
    refuses the UAT keys, sets them with the live THAWANI_BASE and checks them (`-Status` only shows test/live mode).
-   Then set `payments.card: true` again and make one small real payment + refund.
+   Then open card orders in the database (closed while testing, so a test card cannot mark an order paid):
+   `grant execute on function public.place_order_for_payment(jsonb) to anon, authenticated;`
+   and only after that set `payments.card: true` again and make one small real payment + refund.
 
 **Tests**: `tests/thawani.test.ts` covers amounts, who can pay and webhook signatures. `tests/catalog.test.ts` covers the database → catalogue mapping. The SQL (security rules, order checks,
 flood guard) was tested on PGlite with stand-ins for Supabase's `auth` and `storage` schemas.
