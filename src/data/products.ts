@@ -61,7 +61,7 @@ export const products: Product[] = [
   product('PJ004', { ar: 'دانتيل بنفسجي', en: 'Purple Dentil' }, 'girls', { ...range(kids, 4.5), ...range(big, 5.5) }, true),
   product('PJ005', { ar: 'وردي سادة', en: 'Pink Clear' }, 'girls', { ...range(kids, 4.2), ...range(big, 4.5) }),
   product('PJ006', { ar: 'أزرق سادة', en: 'Blue Clear' }, both, { ...range(kids, 4.2), ...range(big, 4.5) }),
-  product('PJ007', { ar: 'خطوط برتقالية', en: 'Orange Lines' }, both, { ...range(kids, 4.5), ...range(big, 5.5) }),
+  product('PJ007', { ar: 'الكلب المحظوظ', en: 'Lucky Dog' }, both, { ...range(kids, 4.5), ...range(big, 5.5) }),
   product('PJ008', { ar: 'خطوط خضراء', en: 'Green Lines' }, both, { ...range(kids, 4.2), ...range(big, 4.5) }),
   product('PJ009', { ar: 'خطوط أزرق رمادي', en: 'Line Blue Grey' }, both, { ...range(kids, 4.2), ...range(big, 4.5) }),
   product('PJ010', { ar: 'الدب الأخضر', en: 'Green Bear' }, both, { ...range(kids, 4.5), ...range(big, 5.5) }),
