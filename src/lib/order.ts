@@ -4,7 +4,7 @@
  */
 import type { Locale } from '~/config/site';
 import type { ClientProduct } from '~/data/types';
-import { formatPrice, roundOmr } from './format';
+import { formatPrice, LRM, roundOmr } from './format';
 
 export interface CartLine {
   productId: string;
@@ -165,6 +165,8 @@ export function buildOrderMessage(
   opts: { giftNote?: string; sample?: boolean; customer?: CustomerDetails; orderId?: number; omanFee?: number } = {},
 ): string {
   const t = totals(lines);
+  // Without it, WhatsApp shows "+968 96102882" after an Arabic label as "96102882 968+".
+  const ltr = locale === 'ar' ? LRM : '';
   const rows = lines.map((l, i) => {
     const price = l.lineTotal === null ? s.priceTbc : formatPrice(l.lineTotal, locale);
     return [
@@ -173,7 +175,7 @@ export function buildOrderMessage(
       `   ${price}`,
     ].join('\n');
   });
-  const parts = [s.greeting, ...(opts.orderId ? [`${s.orderNo}: #${opts.orderId}`] : []), '', ...rows, ''];
+  const parts = [s.greeting, ...(opts.orderId ? [`${s.orderNo}: ${ltr}#${opts.orderId}`] : []), '', ...rows, ''];
   parts.push(
     t.hasUnpriced
       ? `${s.subtotal}: ${formatPrice(t.subtotal, locale)} + ${s.priceTbc}`
@@ -196,8 +198,8 @@ export function buildOrderMessage(
   if (name || phone || email || area || address) {
     parts.push('', `${s.customer}:`);
     if (name) parts.push(`${s.name}: ${name}`);
-    if (phone) parts.push(`${s.phone}: ${phone}`);
-    if (email) parts.push(`${s.email}: ${email}`);
+    if (phone) parts.push(`${s.phone}: ${ltr}${phone}`);
+    if (email) parts.push(`${s.email}: ${ltr}${email}`);
     if (area) parts.push(`${s.area}: ${area}`);
     if (address) parts.push(`${s.address}: ${address}`);
   }

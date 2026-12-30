@@ -1,6 +1,6 @@
 import { resolveLines, totals, lineKey, type ResolvedLine } from '~/lib/order';
 import { formatPrice } from '~/lib/format';
-import { catalog, config, productById, s, reducedMotion } from './env';
+import { catalog, config, productById, s, sn, reducedMotion } from './env';
 import { cart } from './store';
 import { announce, openDialog, toast } from './ui';
 import { startCheckout } from './order-ui';
@@ -76,7 +76,7 @@ function renderBadges(lines: ResolvedLine[], change?: { type: string }) {
   const { count } = totals(lines);
   document.querySelectorAll<HTMLElement>('[data-cart-count]').forEach((el) => (el.textContent = String(count)));
   document.querySelectorAll<HTMLElement>('[data-cart-label]').forEach((el) => (el.textContent = s('a11y.cartCount', { n: count })));
-  document.querySelectorAll<HTMLElement>('[data-cart-items]').forEach((el) => (el.textContent = count ? s('cart.items', { n: count }) : ''));
+  document.querySelectorAll<HTMLElement>('[data-cart-items]').forEach((el) => (el.textContent = count ? sn('cart.items', count) : ''));
   document.querySelectorAll<HTMLElement>('.bag-btn').forEach((b) => {
     b.classList.toggle('has-items', count > 0);
     if (change?.type === 'add') {

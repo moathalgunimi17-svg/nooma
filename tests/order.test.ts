@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   asciiDigits, buildOrderMessage, parseAmount, priceRange, sizePrice, clampQty, lineKey, resolveLines, totals, validEmail, validPhone, whatsappOrderUrl,
 } from '~/lib/order';
-import { formatPrice, roundOmr } from '~/lib/format';
+import { formatPrice, LRM, pluralSuffix, roundOmr } from '~/lib/format';
+import { countLabel, dict } from '~/i18n/ui';
 import { matches, normalize } from '~/lib/search';
 import type { ClientProduct } from '~/data/types';
 
@@ -150,6 +151,14 @@ Total: ${formatPrice(25, 'en')}`);
     expect(buildOrderMessage(lines, 'en', strings)).not.toContain('Order no.');
   });
 
+  it('keeps the phone and order number left-to-right in the Arabic message only', () => {
+    const customer = { ...who, name: 'سارة', phone: '+968 96102882', email: 'sara@example.com' };
+    const ar = buildOrderMessage(lines, 'ar', strings, { orderId: 1024, customer });
+    expect(ar).toContain(`: ${LRM}#1024`);
+    expect(ar).toContain(`: ${LRM}+968 96102882`);
+    expect(buildOrderMessage(lines, 'en', strings, { orderId: 1024, customer })).not.toContain(LRM);
+  });
+
   it('marks sample orders', () => {
     expect(buildOrderMessage(lines, 'en', strings, { sample: true })).toContain('(sample)');
   });
@@ -217,5 +226,18 @@ describe('formatting & search', () => {
     expect(matches(catalog[0]!.search, 'PINK')).toBe(true);
     expect(matches(catalog[0]!.search, 'blue')).toBe(false);
     expect(matches(catalog[0]!.search, '   ')).toBe(false);
+  });
+});
+
+describe('Arabic text', () => {
+  it('uses the right plural for every count', () => {
+    expect([1, 2, 3, 10, 11, 16, 99, 100, 103].map((n) => pluralSuffix('ar', n))).toEqual(['1', '2', '', '', 'Many', 'Many', 'Many', 'Many', '']);
+    expect([1, 2, 16].map((n) => pluralSuffix('en', n))).toEqual(['1', '', '']);
+    expect([1, 2, 5, 16].map((n) => countLabel('ar', n))).toEqual(['منتج واحد', 'منتجان', '5 منتجات', '16 منتجًا']);
+    expect([1, 2, 16].map((n) => countLabel('en', n))).toEqual(['1 product', '2 products', '16 products']);
+  });
+
+  it('never leaves an order number without its left-to-right mark', () => {
+    for (const [key, text] of Object.entries(dict.ar)) expect(text.replaceAll(`${LRM}#{n}`, ''), key).not.toContain('#{n}');
   });
 });

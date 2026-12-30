@@ -1,5 +1,5 @@
 import { matches } from '~/lib/search';
-import { productById, s } from './env';
+import { productById, s, sn } from './env';
 
 const root = document.querySelector<HTMLElement>('[data-shop]');
 if (root) {
@@ -11,8 +11,6 @@ if (root) {
   const q = root.querySelector<HTMLInputElement>('[data-f-q]')!;
   const cards = [...grid.querySelectorAll<HTMLElement>('[data-product-card]')];
   const fixedCategory = root.dataset.fixedCategory || '';
-
-  const countText = (n: number) => (n === 1 ? s('shop.count1') : n === 2 ? s('shop.count2') : s('shop.count', { n }));
 
   // Restore state from the URL (shareable, and kept across the language switch).
   const params = new URLSearchParams(location.search);
@@ -86,7 +84,7 @@ if (root) {
     sorted.forEach((el) => grid.append(el));
     grid.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => el.classList.add('is-in'));
 
-    count.textContent = countText(shown);
+    count.textContent = sn('shop.count', shown);
     empty.hidden = shown > 0;
     grid.hidden = shown === 0;
 

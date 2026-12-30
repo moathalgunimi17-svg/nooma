@@ -29,7 +29,7 @@ export const artAlt: Record<ArtKey, Record<Locale, string>> = {
   'kid-baking': { ar: 'رسم لطفل ببيجامة صفراء بفيونكات يحرّك وعاء خبز', en: 'Drawing of a child in yellow bow-print pajamas stirring a mixing bowl' },
   'kid-brushing': { ar: 'رسم لطفل ببيجامة مربعات زرقاء يفرّش أسنانه', en: 'Drawing of a child in blue gingham pajamas brushing his teeth' },
   'kid-camera': { ar: 'رسم لطفل ببيجامة لافندر بالغيوم يلتقط صورة', en: 'Drawing of a child in lavender cloud pajamas taking a photo' },
-  'kid-facemask': { ar: 'رسم لطفلة ببيجامة القلوب الوردية تضع ماسكاً', en: 'Drawing of a girl in pink heart pajamas applying a face mask' },
+  'kid-facemask': { ar: 'رسم لطفلة ببيجامة القلوب الوردية تضع ماسكًا', en: 'Drawing of a girl in pink heart pajamas applying a face mask' },
   'kid-reading': { ar: 'رسم لطفلة ببيجامة مخططة صفراء تقرأ قصة', en: 'Drawing of a girl in yellow striped pajamas reading a story' },
   'kid-stretch': { ar: 'رسم لطفلة ببيجامة مخططة وردية تتمطّى في الصباح', en: 'Drawing of a girl in pink striped pajamas stretching in the morning' },
   'mirror-siblings': { ar: 'رسم لأخوين ببيجامات وردية وزرقاء داخل إطار مرآة', en: 'Drawing of two siblings in pink and blue pajamas inside a mirror frame' },

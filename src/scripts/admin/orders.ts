@@ -1,6 +1,7 @@
 /** Orders: list, filters, live updates and the order detail dialog. */
 import { $, explain, h, money, sb, showDialog, sizeLabel, toast, when } from './core';
 import { printInvoice } from './invoice';
+import { LRM, pluralSuffix } from '~/lib/format';
 import { parseAmount } from '~/lib/order';
 
 export interface OrderItem {
@@ -79,11 +80,13 @@ function waLink(phone: string): { href: string; label: string } | null {
     const d = phone.startsWith('00') ? digits.slice(2) : digits;
     return { href: `https://wa.me/${d}`, label: 'واتساب' };
   }
-  if (/^[79]\d{7}$/.test(digits)) return { href: `https://wa.me/968${digits}`, label: `واتساب (+968 ${digits})` };
+  if (/^[79]\d{7}$/.test(digits)) return { href: `https://wa.me/968${digits}`, label: `واتساب (${LRM}+968 ${digits})` };
   return null;
 }
 
 const itemCount = (o: Order) => o.items.reduce((n, i) => n + i.qty, 0);
+
+const itemsText = (n: number) => ({ '1': 'قطعة واحدة', '2': 'قطعتان', '': `${n} قطع`, Many: `${n} قطعة` })[pluralSuffix('ar', n)];
 
 function matches(o: Order) {
   if (filter !== 'all' && o.status !== filter) return false;
@@ -123,7 +126,7 @@ function card(o: Order) {
         h('span', { class: 'muted' }, [o.customer_area, o.delivery_zone && ZONES[o.delivery_zone]].filter(Boolean).map((v) => ` · ${v}`).join(''))),
       h('span', { class: 'admin-order__meta' },
         h('span', { dir: 'ltr' }, o.customer_phone),
-        h('span', {}, `${itemCount(o)} قطعة`),
+        h('span', {}, itemsText(itemCount(o))),
         h('strong', {}, money(o.subtotal)),
       ),
     ),
@@ -182,7 +185,7 @@ function openOrder(id: number) {
   );
   const savedFee = o.delivery_fee === null || o.delivery_fee === undefined ? '' : Number(o.delivery_fee).toFixed(3);
   const fee = h('input', { class: 'input', id: 'od-fee', 'aria-describedby': 'od-fee-hint', type: 'text', inputmode: 'decimal', dir: 'ltr', placeholder: '0.000', autocomplete: 'off', value: savedFee });
-  status.addEventListener('change', () => update(o.id, { status: status.value as Status }, `الطلب #${o.id}: ${STATUSES[status.value as Status]}`));
+  status.addEventListener('change', () => update(o.id, { status: status.value as Status }, `الطلب ${LRM}#${o.id}: ${STATUSES[status.value as Status]}`));
 
   d.replaceChildren(
     h('div', { class: 'admin-dialog__head' },
@@ -254,13 +257,13 @@ function openOrder(id: number) {
       h('button', {
         type: 'button', class: 'btn btn--sm btn--ghost admin-danger',
         onclick: async () => {
-          if (!confirm(`حذف الطلب #${o.id} نهائياً؟ لا يمكن التراجع.`)) return;
+          if (!confirm(`حذف الطلب ${LRM}#${o.id} نهائيًا؟ لا يمكن التراجع.`)) return;
           const { error } = await sb!.from('orders').delete().eq('id', o.id);
           if (error) return toast(explain(error), 'error');
           orders = orders.filter((x) => x.id !== o.id);
           render();
           d.close();
-          toast(`حُذف الطلب #${o.id}`);
+          toast(`حُذف الطلب ${LRM}#${o.id}`);
         },
       }, 'حذف الطلب'),
     ),
@@ -301,7 +304,7 @@ export function initOrders() {
       unseen++;
       render();
       chime();
-      toast(`طلب جديد #${o.id} من ${o.customer_name}`);
+      toast(`طلب جديد ${LRM}#${o.id} من ${o.customer_name}`);
     })
     // A card payment confirmed while the admin is open.
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, (payload) => {
@@ -312,12 +315,12 @@ export function initOrders() {
       render();
       if (o.payment_status === 'paid' && before.payment_status !== 'paid') {
         chime();
-        toast(`تم دفع الطلب #${o.id} بالبطاقة`);
+        toast(`تم دفع الطلب ${LRM}#${o.id} بالبطاقة`);
       }
     })
     .subscribe((state) => {
       $('[data-live-note]').textContent = state === 'SUBSCRIBED'
-        ? 'متصل: الطلبات الجديدة تظهر هنا تلقائياً مع تنبيه صوتي.'
+        ? 'متصل: الطلبات الجديدة تظهر هنا تلقائيًا مع تنبيه صوتي.'
         : 'التحديث التلقائي غير متصل الآن — اضغطي «تحديث».';
     });
   return loadOrders();

@@ -29,10 +29,10 @@ export interface PolicyDoc {
 const orderDataNotes: L10n[] = site.backend
   ? [
       { ar: 'عند الضغط على «تأكيد الطلب» تُحفظ القطع وبيانات التوصيل في نظام الطلبات الخاص بنُومة (قاعدة بيانات Supabase) برقم طلب، ولا يطّلع عليها إلا فريق نُومة لتجهيز طلبك والتواصل معك.', en: 'When you tap “Confirm order”, the items and your delivery details are saved with an order number in Nooma’s order system (a Supabase database), seen only by the Nooma team to prepare your order and contact you.' },
-      { ar: 'تُحفظ بيانات التوصيل أيضاً في متصفحك خلال الزيارة فقط حتى لا تكتبيها مرة أخرى، وتُمسح عند إغلاق الصفحة.', en: 'Your delivery details are also kept in your browser for this visit only, so you don’t have to type them again, and are cleared when you close the tab.' },
+      { ar: 'تُحفظ بيانات التوصيل أيضًا في متصفحك خلال الزيارة فقط حتى لا تكتبيها مرة أخرى، وتُمسح عند إغلاق الصفحة.', en: 'Your delivery details are also kept in your browser for this visit only, so you don’t have to type them again, and are cleared when you close the tab.' },
     ]
   : [
-      { ar: 'لا يرسل الموقع بيانات التوصيل إلى أي خادم. تُحفظ مؤقتاً في متصفحك خلال الزيارة فقط حتى لا تكتبيها مرة أخرى، وتُمسح عند إغلاق الصفحة.', en: 'The website sends your delivery details to no server. They are kept in your browser for this visit only, so you don’t have to type them again, and are cleared when you close the tab.' },
+      { ar: 'لا يرسل الموقع بيانات التوصيل إلى أي خادم. تُحفظ مؤقتًا في متصفحك خلال الزيارة فقط حتى لا تكتبيها مرة أخرى، وتُمسح عند إغلاق الصفحة.', en: 'The website sends your delivery details to no server. They are kept in your browser for this visit only, so you don’t have to type them again, and are cleared when you close the tab.' },
     ];
 
 const fee = site.commerce.delivery.omanFee;
@@ -86,7 +86,7 @@ export const policies: Record<PolicyDoc['key'], PolicyDoc> = {
       },
       {
         title: { ar: '5. استرداد المبالغ', en: '5. Refunds' },
-        text: { ar: 'تتم معالجة المبالغ المستردة خلال 5–10 أيام عمل بعد استلام المنتج والتحقق من الحالة، باستخدام وسيلة الدفع الأصلية.', en: 'Refunds are processed within 5–10 working days after we receive the product and check its condition, using the original payment method.' },
+        text: { ar: 'تتم معالجة المبالغ المستردة خلال \u20665–10\u2069 أيام عمل بعد استلام المنتج والتحقق من الحالة، باستخدام وسيلة الدفع الأصلية.', en: 'Refunds are processed within 5–10 working days after we receive the product and check its condition, using the original payment method.' },
       },
       {
         title: { ar: '6. تقديم الطلب', en: '6. Making a request' },

@@ -1,6 +1,6 @@
 import { matches } from '~/lib/search';
 import { formatPrice } from '~/lib/format';
-import { catalog, config, s } from './env';
+import { catalog, config, s, sn } from './env';
 
 const L = config.locale;
 
@@ -29,7 +29,7 @@ export function initSearch() {
       return;
     }
     const hits = catalog.filter((p) => matches(p.search, q));
-    status.textContent = hits.length ? s('search.results', { n: hits.length }) : s('search.empty', { q });
+    status.textContent = hits.length ? sn('search.results', hits.length) : s('search.empty', { q });
     list.replaceChildren(
       ...hits.map((p) => {
         const li = document.createElement('li');

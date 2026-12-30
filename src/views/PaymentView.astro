@@ -28,7 +28,7 @@ const states = [
         <div class={`pay-state pay-state--${st.key}`} data-pay-state={st.key} hidden={st.key !== 'checking'}>
           <span class="pay-state__icon"><Icon name={st.icon} /></span>
           <h1>{st.title}</h1>
-          <p data-pay-text={st.text}>{st.text.replace(' #{n}', '').replace('#{n}', '')}</p>
+          <p data-pay-text={st.text}>{st.text.replace(/ ?\u200E?#\{n\}/, '')}</p>
         </div>
       ))}
       <div class="pay-result__actions">

@@ -3,6 +3,7 @@
  * to rebuild the static site from the database, then follows the run.
  * The GitHub token lives only in that function's secrets.
  */
+import { pluralSuffix } from '~/lib/format';
 import { $, sb, toast } from './core';
 
 const DIRTY_KEY = 'nooma.admin.unpublished';
@@ -30,9 +31,11 @@ function showDirty() {
   if (dirty && !polling) statusEl().textContent = 'لديك تعديلات لم تُنشر بعد في الموقع.';
 }
 
+const minsAgo = (n: number) => ({ '1': 'قبل دقيقة', '2': 'قبل دقيقتين', '': `قبل ${n} دقائق`, Many: `قبل ${n} دقيقة` })[pluralSuffix('ar', n)];
+
 const ago = (iso: string) => {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  return mins < 1 ? 'قبل لحظات' : mins < 60 ? `قبل ${mins} دقيقة` : new Intl.DateTimeFormat('ar-OM-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  return mins < 1 ? 'قبل لحظات' : mins < 60 ? minsAgo(mins) : new Intl.DateTimeFormat('ar-OM-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 };
 
 async function call(method: 'GET' | 'POST'): Promise<{ run?: Run | null; error?: string }> {
@@ -52,7 +55,7 @@ function show(run: Run | null | undefined) {
   btn.disabled = running;
   if (!run) return showDirty();
   if (running) {
-    statusEl().textContent = 'جارٍ النشر… يظهر التعديل في الموقع خلال دقيقتين تقريباً.';
+    statusEl().textContent = 'جارٍ النشر… يظهر التعديل في الموقع خلال دقيقتين تقريبًا.';
   } else if (run.conclusion === 'success') {
     statusEl().textContent = `آخر نشر ناجح: ${ago(run.updated_at)}.`;
   } else {
@@ -84,7 +87,7 @@ export async function initPublish() {
       statusEl().textContent = res.error;
       return toast(res.error, 'error');
     }
-    toast('بدأ النشر. يظهر التعديل في الموقع خلال دقيقتين تقريباً.');
+    toast('بدأ النشر. يظهر التعديل في الموقع خلال دقيقتين تقريبًا.');
     statusEl().textContent = 'جارٍ النشر…';
     clearTimeout(polling);
     // GitHub needs a moment to list the new run.

@@ -52,14 +52,14 @@ const catalog = await clientCatalog();
 
 /** Only the strings the browser scripts need. */
 const clientKeys = [
-  'cart.remove', 'cart.removed', 'cart.undo', 'cart.viewBag', 'cart.updated', 'cart.items', 'product.chooseSize', 'product.added',
+  'cart.remove', 'cart.removed', 'cart.undo', 'cart.viewBag', 'cart.updated', 'cart.items', 'cart.items1', 'cart.items2', 'cart.itemsMany', 'product.chooseSize', 'product.added',
   'product.priceTbc', 'product.from', 'product.size', 'product.sample', 'product.decrease', 'product.increase', 'product.qty',
   'order.copied', 'order.copyFail', 'order.copy', 'order.text', 'order.textCopy', 'order.textDetails',
   'order.msg.customer', 'order.msg.number', 'order.textConfirm', 'order.confirm', 'order.saving', 'order.placed',
   'order.saveFail', 'order.sendWa', 'order.open', 'order.placedPay', 'order.pay', 'order.paying', 'order.payFail', 'order.title', 'order.titleCard', 'order.textCard', 'order.payGo', 'order.payRetry', 'order.msg.name', 'order.msg.phone', 'order.msg.email', 'order.msg.area', 'order.msg.address',
   'order.msg.greeting', 'order.msg.size', 'order.msg.colour', 'order.msg.qty', 'order.msg.subtotal',
   'order.msg.priceTbc', 'order.msg.shipping', 'order.msg.deliveryOman', 'order.msg.deliveryAbroad', 'order.msg.total', 'order.msg.gift', 'order.msg.sample', 'order.msg.closing', 'order.single',
-  'search.empty', 'search.results', 'a11y.cartCount', 'shop.count', 'shop.count1', 'shop.count2', 'shop.remove',
+  'search.empty', 'search.results', 'search.results1', 'search.results2', 'search.resultsMany', 'a11y.cartCount', 'shop.count', 'shop.count1', 'shop.count2', 'shop.countMany', 'shop.remove',
   'product.outOfStock', 'product.colours',
 ] as const;
 const strings = Object.fromEntries(clientKeys.map((k) => [k, dict[locale][k]]));

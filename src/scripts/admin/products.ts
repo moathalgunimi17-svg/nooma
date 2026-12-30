@@ -1,5 +1,6 @@
 /** Products: grid and the add / edit dialog (fields, colours, photos). */
 import { $, $$, cfg, categoryName, explain, h, money, sb, showDialog, toast } from './core';
+import { pluralSuffix } from '~/lib/format';
 import { markDirty } from './publish';
 
 const BUCKET = 'product-photos';
@@ -161,7 +162,7 @@ function openEditor(source?: ProductRow) {
       files.addEventListener('change', async () => {
         const list = [...(files.files ?? [])];
         if (!list.length) return;
-        status.textContent = `جارٍ رفع ${list.length} صورة…`;
+        status.textContent = `جارٍ رفع ${{ '1': 'صورة واحدة', '2': 'صورتين', '': `${list.length} صور`, Many: `${list.length} صورة` }[pluralSuffix('ar', list.length)]}…`;
         for (const [i, f] of list.entries()) {
           try {
             const blob = await shrink(f);
@@ -245,8 +246,8 @@ function openEditor(source?: ProductRow) {
     if (!p.name_ar) return 'اكتبي اسم المنتج بالعربي.';
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug)) return 'رابط المنتج: حروف إنجليزية صغيرة وأرقام وشرطات فقط (مثال: pink-hearts).';
     if (p.price !== null && !(p.price >= 0)) return 'السعر غير صحيح.';
-    if (!p.size_ids.length) return 'اختاري مقاساً واحداً على الأقل.';
-    if (!p.colourways.length) return 'أضيفي لوناً واحداً على الأقل.';
+    if (!p.size_ids.length) return 'اختاري مقاسًا واحدًا على الأقل.';
+    if (!p.colourways.length) return 'أضيفي لونًا واحدًا على الأقل.';
     for (const c of p.colourways) {
       if (!c.name_ar.trim()) return 'اكتبي اسم كل لون بالعربي.';
       if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.id)) return `معرّف اللون «${c.name_ar}»: حروف إنجليزية صغيرة وأرقام وشرطات فقط.`;
@@ -288,7 +289,7 @@ function openEditor(source?: ProductRow) {
   };
 
   const remove = async () => {
-    if (!confirm(`حذف «${p.name_ar}» نهائياً مع صوره؟`)) return;
+    if (!confirm(`حذف «${p.name_ar}» نهائيًا مع صوره؟`)) return;
     const { error: e } = await sb!.from('products').delete().eq('id', p.id);
     if (e) return toast(explain(e), 'error');
     const paths = [...originalPhotos].map(storagePath).filter((x): x is string => !!x);
@@ -314,10 +315,10 @@ function openEditor(source?: ProductRow) {
       ),
       h('div', { class: 'admin-row' },
         field('pd-cat', 'الفئة *', category),
-        field('pd-slug', 'رابط المنتج *', slug, 'يُكتب تلقائياً من الاسم الإنجليزي'),
+        field('pd-slug', 'رابط المنتج *', slug, 'يُكتب تلقائيًا من الاسم الإنجليزي'),
       ),
       h('div', { class: 'admin-row' },
-        field('pd-price', 'السعر (ر.ع.)', price, 'اتركيه فارغاً = «السعر عند الطلب» ولا يمكن إضافته للحقيبة'),
+        field('pd-price', 'السعر (ر.ع.)', price, 'اتركيه فارغًا = «السعر عند الطلب» ولا يمكن إضافته للحقيبة'),
         field('pd-compare', 'السعر قبل الخصم (اختياري)', compareAt, 'فقط عند وجود تخفيض حقيقي'),
       ),
       h('div', { class: 'field' }, h('span', { class: 'label', id: 'pd-sizes-l' }, 'المقاسات *'), sizes),
@@ -335,7 +336,7 @@ function openEditor(source?: ProductRow) {
       ),
       field('pd-desc-ar', 'التفاصيل (عربي)', descAr),
       field('pd-desc-en', 'التفاصيل (إنجليزي)', descEn),
-      field('pd-sort', 'الترتيب في المتجر', sort, 'الرقم الأصغر يظهر أولاً'),
+      field('pd-sort', 'الترتيب في المتجر', sort, 'الرقم الأصغر يظهر أولًا'),
     ),
     error,
     h('div', { class: 'admin-dialog__foot' },

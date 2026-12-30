@@ -1,5 +1,6 @@
 import type { ClientProduct } from '~/data/types';
 import type { Locale } from '~/config/site';
+import { pluralSuffix } from '~/lib/format';
 
 export interface ClientConfig {
   locale: Locale;
@@ -51,5 +52,8 @@ export function s(key: string, vars?: Record<string, string | number>): string {
   if (vars) for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
   return out;
 }
+
+/** A string that contains a count, in the right plural form: sn('cart.items', 12) → "12 قطعة". */
+export const sn = (key: string, n: number): string => s(key + pluralSuffix(config.locale, n), { n });
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -66,7 +66,7 @@ function fill(o: Order, delivery: number | null) {
     ),
 
     o.gift_note ? h('p', { class: 'invoice__gift' }, h('strong', {}, 'بطاقة إهداء: '), o.gift_note) : '',
-    h('p', { class: 'invoice__thanks' }, 'شكراً لاختياركم نُومة'),
+    h('p', { class: 'invoice__thanks' }, 'شكرًا لاختياركم نُومة'),
   );
 }
 
